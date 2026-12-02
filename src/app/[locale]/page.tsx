@@ -5,41 +5,39 @@ import { locale as rootLocale } from "next/root-params";
 import { Suspense } from "react";
 import { ListingCard } from "@/components/listing/listing-card";
 import { buttonClasses } from "@/components/ui/button";
-import { EyeIcon, KeyIcon, PhoneIcon, SearchIcon } from "@/components/ui/icons";
-import { Container, SectionTitle, SkeletonCards } from "@/components/ui/primitives";
+import { Container, SkeletonCards } from "@/components/ui/primitives";
 import { Link } from "@/i18n/navigation";
 import { featuredListings, searchListings } from "@/server/services/listings";
-import { listNeighbourhoods } from "@/server/services/places";
+import { neighbourhoodsWithCounts } from "@/server/services/places";
 
 type Locale = "fr" | "en";
+type SP = PageProps<"/[locale]">["searchParams"];
 
 export default function HomePage({ searchParams }: PageProps<"/[locale]">) {
   const t = useTranslations("Home");
   return (
     <>
-      {/* Static shell: renders instantly, even on slow 3G */}
-      <section className="bg-gradient-to-b from-brand-50 to-white">
-        <Container className="py-10 sm:py-16">
-          <h1 className="max-w-2xl text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">{t("heroTitle")}</h1>
-          <p className="mt-3 max-w-xl text-lg text-muted">{t("heroSubtitle")}</p>
-          <Suspense fallback={<div className="mt-6 h-12 max-w-xl animate-pulse rounded-xl bg-white" />}>
-            <SearchForm searchParams={searchParams} />
+      <section className="relative overflow-hidden bg-forest-700 text-white">
+        {/* Hills on the horizon: Yaoundé, "la ville aux sept collines" */}
+        <svg aria-hidden viewBox="0 0 1440 160" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-24 w-full text-forest-900/45 sm:h-32">
+          <path fill="currentColor" d="M0 160V96c80-30 150-58 240-40s160 52 260 30 170-78 280-70 170 58 270 52 170-60 250-52 100 30 140 40v104Z" />
+        </svg>
+        <Container className="relative pb-14 pt-10 sm:pb-20 sm:pt-16">
+          <h1 className="hero-sign font-sign text-balance max-w-[14ch] text-[2.6rem] sm:text-[4.25rem] lg:max-w-[20ch] lg:text-[5rem]">{t("heroTitle")}</h1>
+          <p className="mt-4 max-w-[46ch] text-lg text-forest-100 sm:text-xl">{t("heroSubtitle")}</p>
+          <Suspense fallback={<ChipsSkeleton label={t("pickNeighbourhood")} />}>
+            <NeighbourhoodChips searchParams={searchParams} />
           </Suspense>
         </Container>
       </section>
 
-      <Container className="space-y-12 py-10">
+      <Container className="space-y-16 pt-10">
         <Suspense fallback={<SkeletonCards label={t("loading")} />}>
           <Featured />
         </Suspense>
-
-        <section aria-labelledby="latest" className="space-y-4">
-          <SectionTitle id="latest">{t("latestTitle")}</SectionTitle>
-          <Suspense fallback={<SkeletonCards label={t("loading")} />}>
-            <Latest searchParams={searchParams} />
-          </Suspense>
-        </section>
-
+        <Suspense fallback={<SkeletonCards label={t("loading")} />}>
+          <Latest searchParams={searchParams} />
+        </Suspense>
         <HowItWorks />
         <OwnerCta />
       </Container>
@@ -47,42 +45,98 @@ export default function HomePage({ searchParams }: PageProps<"/[locale]">) {
   );
 }
 
-async function SearchForm({ searchParams }: { searchParams: PageProps<"/[locale]">["searchParams"] }) {
-  await connection();
-  const [t, hoods, sp] = await Promise.all([getTranslations("Home"), listNeighbourhoods("yaounde"), searchParams]);
-  const selected = typeof sp.quartier === "string" ? sp.quartier : "";
+/* ───────── Hero: tap a neighbourhood instead of typing ───────── */
+
+function ChipsSkeleton({ label }: { label: string }) {
   return (
-    <form method="get" role="search" className="mt-6 flex max-w-xl flex-col gap-2 sm:flex-row">
-      <label className="sr-only" htmlFor="quartier">{t("searchLabel")}</label>
-      <select
-        id="quartier"
-        name="quartier"
-        defaultValue={selected}
-        className="h-12 flex-1 rounded-xl border border-line bg-white px-3 text-base text-ink"
-      >
-        <option value="">{t("searchPlaceholder")}</option>
-        {hoods.map((h) => (
-          <option key={h.id} value={h.slug}>{h.name}</option>
+    <div className="mt-8" role="status" aria-label={label}>
+      <p className="mb-3 text-sm font-semibold text-forest-100">{label}</p>
+      <div className="flex flex-wrap gap-2">
+        {Array.from({ length: 8 }, (_, i) => (
+          <span key={i} className="h-11 w-28 animate-pulse rounded-full bg-white/10" />
         ))}
-      </select>
-      <button type="submit" className={buttonClasses({ size: "lg" })}>
-        <SearchIcon /> {t("searchButton")}
-      </button>
-    </form>
+      </div>
+    </div>
   );
 }
+
+async function NeighbourhoodChips({ searchParams }: { searchParams: SP }) {
+  await connection();
+  const [t, hoods, sp] = await Promise.all([getTranslations("Home"), neighbourhoodsWithCounts("yaounde"), searchParams]);
+  const selected = typeof sp.quartier === "string" ? sp.quartier : null;
+  return (
+    <nav aria-label={t("pickNeighbourhood")} className="mt-8">
+      <p className="mb-3 text-sm font-semibold text-forest-100">{t("pickNeighbourhood")}</p>
+      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+        <li className="shrink-0">
+          <Chip href="/" active={!selected} label={t("allNeighbourhoods")} />
+        </li>
+        {hoods.map((h) => (
+          <li key={h.slug} className="shrink-0">
+            <Chip
+              href={{ pathname: "/", query: { quartier: h.slug } }}
+              active={selected === h.slug}
+              label={h.name}
+              meta={t("listingsCount", { count: h.count })}
+              dim={h.count === 0}
+            />
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function Chip({
+  href,
+  label,
+  meta,
+  active,
+  dim,
+}: {
+  href: "/" | { pathname: "/"; query: Record<string, string> };
+  label: string;
+  meta?: string;
+  active: boolean;
+  dim?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      scroll={false}
+      aria-current={active ? "page" : undefined}
+      className={`inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors ${
+        active
+          ? "bg-taxi-400 text-ink"
+          : dim
+            ? "bg-white/5 text-forest-100/70 ring-1 ring-inset ring-white/15 hover:bg-white/10"
+            : "bg-white/10 text-white ring-1 ring-inset ring-white/25 hover:bg-white/20"
+      }`}
+    >
+      {label}
+      {meta && <span className={`text-xs font-semibold ${active ? "text-ink/70" : "text-forest-100/80"}`}>{meta}</span>}
+    </Link>
+  );
+}
+
+/* ───────── Listings ───────── */
 
 async function Featured() {
   await connection();
   const [t, locale, listings] = await Promise.all([getTranslations("Home"), rootLocale(), featuredListings({ limit: 8 })]);
   if (listings.length === 0) return null;
   return (
-    <section aria-labelledby="featured" className="space-y-4">
-      <SectionTitle id="featured">{t("featuredTitle")}</SectionTitle>
-      {/* Horizontal carousel on phones, grid on larger screens */}
-      <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+    <section aria-labelledby="featured" className="space-y-5">
+      <header className="flex items-end justify-between gap-4">
+        <div>
+          <h2 id="featured" className="font-sign text-[1.75rem] text-ink sm:text-[2.1rem]">{t("featuredTitle")}</h2>
+          <p className="mt-1 text-sm text-muted">{t("featuredHint")}</p>
+        </div>
+        <div aria-hidden className="taxi-stripe hidden h-3 w-24 rounded-full sm:block" />
+      </header>
+      <ul className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
         {listings.map((l) => (
-          <li key={l.id} className="w-72 shrink-0 snap-start sm:w-auto">
+          <li key={l.id} className="w-[78%] shrink-0 snap-start sm:w-auto">
             <ListingCard listing={l} locale={locale as Locale} />
           </li>
         ))}
@@ -91,39 +145,62 @@ async function Featured() {
   );
 }
 
-async function Latest({ searchParams }: { searchParams: PageProps<"/[locale]">["searchParams"] }) {
+async function Latest({ searchParams }: { searchParams: SP }) {
   await connection();
-  const [t, locale, sp, hoods] = await Promise.all([getTranslations("Home"), rootLocale(), searchParams, listNeighbourhoods("yaounde")]);
+  const [t, locale, sp, hoods] = await Promise.all([getTranslations("Home"), rootLocale(), searchParams, neighbourhoodsWithCounts("yaounde")]);
   const hood = typeof sp.quartier === "string" ? hoods.find((h) => h.slug === sp.quartier) : undefined;
-  const listings = await searchListings({ neighbourhoodId: hood?.id, limit: 12 });
-  if (listings.length === 0) return <p className="rounded-xl bg-surface p-6 text-muted">{t("emptyListings")}</p>;
+  // In a neighbourhood: featured listings pinned first. On the home page: featured ones already have their own rail.
+  const listings = hood
+    ? await searchListings({ neighbourhoodId: hood.id, limit: 24 })
+    : (await searchListings({ limit: 24 })).filter((l) => !l.featured);
+  const title = hood ? t("resultsIn", { name: hood.name }) : t("latestTitle");
+
   return (
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {listings.map((l) => (
-        <li key={l.id}>
-          <ListingCard listing={l} locale={locale as Locale} />
-        </li>
-      ))}
-    </ul>
+    <section aria-labelledby="latest" className="space-y-5">
+      <header className="flex items-end justify-between gap-4">
+        <h2 id="latest" className="font-sign text-[1.75rem] text-ink sm:text-[2.1rem]">{title}</h2>
+        {hood && (
+          <Link href="/" scroll={false} className="text-sm font-bold text-forest-500 underline-offset-4 hover:underline">
+            {t("seeAll")}
+          </Link>
+        )}
+      </header>
+      {listings.length === 0 ? (
+        <p className="rounded-[var(--radius-card)] bg-mist p-6 text-muted">{t("emptyListings")}</p>
+      ) : (
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {listings.map((l) => (
+            <li key={l.id}>
+              <ListingCard listing={l} locale={locale as Locale} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
+/* ───────── Explainers ───────── */
+
 function HowItWorks() {
   const t = useTranslations("Home");
+  // A real sequence, so numbers carry meaning here.
   const steps = [
-    { icon: <EyeIcon />, title: t("how1Title"), text: t("how1Text") },
-    { icon: <PhoneIcon />, title: t("how2Title"), text: t("how2Text") },
-    { icon: <KeyIcon />, title: t("how3Title"), text: t("how3Text") },
+    { title: t("how1Title"), text: t("how1Text") },
+    { title: t("how2Title"), text: t("how2Text") },
+    { title: t("how3Title"), text: t("how3Text") },
   ];
   return (
-    <section aria-labelledby="how" className="space-y-4">
-      <SectionTitle id="how">{t("howTitle")}</SectionTitle>
-      <ol className="grid gap-4 sm:grid-cols-3">
+    <section aria-labelledby="how" className="rounded-[var(--radius-panel)] bg-mist p-6 sm:p-10">
+      <h2 id="how" className="font-sign text-[1.75rem] text-ink sm:text-[2.1rem]">{t("howTitle")}</h2>
+      <ol className="mt-6 grid gap-6 sm:grid-cols-3 sm:gap-8">
         {steps.map((s, i) => (
-          <li key={i} className="rounded-[var(--radius-card)] bg-surface p-5">
-            <span className="text-brand-600">{s.icon}</span>
-            <h3 className="mt-2 font-bold text-ink">{s.title}</h3>
-            <p className="mt-1 text-sm text-muted">{s.text}</p>
+          <li key={i} className="flex gap-4 sm:block">
+            <span aria-hidden className="font-sign shrink-0 text-[3rem] text-forest-500 sm:text-[3.5rem]">{i + 1}</span>
+            <div className="sm:mt-2">
+              <h3 className="text-lg font-bold text-ink">{s.title}</h3>
+              <p className="mt-1 text-muted">{s.text}</p>
+            </div>
           </li>
         ))}
       </ol>
@@ -134,14 +211,17 @@ function HowItWorks() {
 function OwnerCta() {
   const t = useTranslations("Home");
   return (
-    <section className="flex flex-col items-start gap-3 rounded-[var(--radius-card)] bg-brand-700 p-6 text-white sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h2 className="text-xl font-bold">{t("ownerTitle")}</h2>
-        <p className="text-brand-100">{t("ownerText")}</p>
+    <section className="relative overflow-hidden rounded-[var(--radius-panel)] bg-taxi-400 p-6 text-ink sm:p-10">
+      <div aria-hidden className="taxi-stripe absolute inset-x-0 top-0 h-3" />
+      <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-sign text-[1.9rem] sm:text-[2.4rem]">{t("ownerTitle")}</h2>
+          <p className="mt-2 max-w-[40ch] text-lg font-medium text-ink/80">{t("ownerText")}</p>
+        </div>
+        <Link href="/tarifs" className={buttonClasses({ variant: "primary", size: "lg" })}>
+          {t("ownerCta")}
+        </Link>
       </div>
-      <Link href="/tarifs" className={buttonClasses({ variant: "gold" })}>
-        {t("ownerCta")}
-      </Link>
     </section>
   );
 }

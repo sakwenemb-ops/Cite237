@@ -187,6 +187,9 @@ export type PublicListingCard = {
   title: string;
   rentMonthly: number;
   neighbourhood: string;
+  neighbourhoodSlug: string;
+  propertyType: string;
+  bedrooms: number;
   featured: boolean;
   verifiedAgent: boolean;
   publishedAt: Date | null;
@@ -213,6 +216,9 @@ export async function searchListings(
       title: listings.title,
       rentMonthly: listings.rentMonthly,
       neighbourhood: neighbourhoods.name,
+      neighbourhoodSlug: neighbourhoods.slug,
+      propertyType: sql<string>`p.type`,
+      bedrooms: sql<number>`p.bedrooms`.mapWith(Number),
       featured,
       publishedAt: listings.publishedAt,
       publisherId: listings.publisherId,

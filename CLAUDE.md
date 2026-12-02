@@ -31,7 +31,8 @@ Cite237 is a verified house and apartment listing platform for Cameroon, launchi
 - **Money:** integer XAF, minimum 100 per payment. Prices live in the `products` table (seeded from `src/server/domain/catalog.ts`).
 - **Payments:** a webhook is a *signal only*. Always re-read the status from the provider; never grant anything from a webhook body.
 - **Contact data:** never send `contact_phone`/`contact_whatsapp` to a viewer who isn't entitled. Run listing text through `checkForContactDetails`.
-- **Fonts:** system fonts only. **Language:** French by default.
+- **Look:** "Yaoundé street" identity: forest green + taxi yellow, `font-sign` (Archivo, self-hosted) for headings and prices only, system fonts for body (DECISIONS 015). **Language:** French by default.
+- **Local servers:** stop with `pkill -f next-server` (stopping `pnpm start` leaves the server running and Playwright will reuse a stale one).
 - Errors: throw `AppError(code, message)`; route handlers use `toErrorResponse()`.
 
 ## Commands

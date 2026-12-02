@@ -1,29 +1,65 @@
 @import "tailwindcss";
 
 /*
- * Cite237 design tokens.
- * Green = trust (and a nod to Cameroon's flag), gold = highlights (featured, offers).
- * Light theme only for the MVP: best legibility on low-end screens in daylight.
+ * Cite237 — "Yaoundé street" identity.
+ * Forest green = trust. Taxi yellow = what stands out (featured, main actions).
+ * Display type = Archivo expanded/heavy, like hand-painted "À LOUER" wall signs.
+ * Body = the phone's own system font (instant, zero download).
  */
 @theme {
-  --color-brand-50: #eef7f3;
-  --color-brand-100: #d5ece2;
-  --color-brand-500: #0f7a5a;
-  --color-brand-600: #0b6b4f;
-  --color-brand-700: #084d39;
-  --color-gold-100: #fdf3d0;
-  --color-gold-400: #f2b705;
-  --color-gold-700: #8a6300;
-  --color-ink: #1b1f1d;
-  --color-muted: #5f6b66;
-  --color-line: #e3e7e4;
-  --color-surface: #f7f8f5;
-  --color-danger: #c2362f;
+  --color-forest-50: #eaf3ef;
+  --color-forest-100: #cfe4da;
+  --color-forest-300: #7fb39b;
+  --color-forest-500: #1f7154;
+  --color-forest-700: #0e4d3a;
+  --color-forest-900: #08291f;
+  --color-taxi-100: #fff3c4;
+  --color-taxi-400: #ffc629;
+  --color-taxi-600: #d99e00;
+  --color-ink: #13211c;
+  --color-muted: #55635d;
+  --color-line: #dde5e1;
+  --color-mist: #f2f6f4;
+  --color-danger: #b3261e;
+
+  /* Aliases kept for existing components */
+  --color-brand-50: var(--color-forest-50);
+  --color-brand-100: var(--color-forest-100);
+  --color-brand-500: var(--color-forest-500);
+  --color-brand-600: var(--color-forest-500);
+  --color-brand-700: var(--color-forest-700);
+  --color-gold-100: var(--color-taxi-100);
+  --color-gold-400: var(--color-taxi-400);
+  --color-gold-700: #7a5700;
+  --color-surface: var(--color-mist);
 
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-display: "Archivo Variable", system-ui, sans-serif;
 
-  --radius-card: 0.875rem;
+  /* Radius hierarchy: big panels > cards > controls > pills */
+  --radius-panel: 1.75rem;
+  --radius-card: 1.125rem;
+  --radius-control: 0.875rem;
+}
+
+/* Signage type: wide and heavy. Used for headings, prices and the logo only. */
+@utility font-sign {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+@utility font-sign-tight {
+  font-family: var(--font-display);
+  font-stretch: 100%;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Taxi-door checker stripe — used once, on featured items. */
+@utility taxi-stripe {
+  background-image: repeating-linear-gradient(90deg, var(--color-ink) 0 8px, var(--color-taxi-400) 8px 16px);
 }
 
 html {
@@ -36,16 +72,35 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 1rem;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-gold-400);
+  outline: 3px solid var(--color-taxi-400);
   outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* One orchestrated moment: the hero headline settles in on load. */
+@keyframes sign-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    font-stretch: 100%;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    font-stretch: 118%;
+  }
+}
+.hero-sign {
+  animation: sign-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  .hero-sign {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;

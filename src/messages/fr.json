@@ -11,8 +11,8 @@
     "skip": "Aller au contenu"
   },
   "Home": {
-    "heroTitle": "Trouvez votre logement à Yaoundé, sans arnaque.",
-    "heroSubtitle": "Des annonces vérifiées, les vrais propriétaires, et zéro frais de visite.",
+    "heroTitle": "Votre prochain chez‑vous à Yaoundé.",
+    "heroSubtitle": "Des annonces vérifiées, des propriétaires joignables, et jamais de frais de visite.",
     "searchLabel": "Quartier",
     "searchPlaceholder": "Bastos, Odza, Biyem-Assi…",
     "searchButton": "Rechercher",
@@ -27,14 +27,29 @@
     "how2Text": "Débloquez le numéro dès 300 FCFA ou prenez un Pass Chercheur.",
     "how3Title": "Visitez en confiance",
     "how3Text": "Annonces modérées et agents vérifiés. Signalez tout abus.",
-    "ownerTitle": "Vous êtes propriétaire ou agent ?",
-    "ownerText": "Publiez 2 annonces gratuitement. Mettez-les en avant dès 1 000 FCFA.",
-    "ownerCta": "Voir les tarifs"
+    "ownerTitle": "Un logement à louer ?",
+    "ownerText": "Publiez 2 annonces gratuitement. Passez à la une dès 1 000 FCFA.",
+    "ownerCta": "Publier une annonce",
+    "pickNeighbourhood": "Choisissez un quartier",
+    "allNeighbourhoods": "Tous les quartiers",
+    "listingsCount": "{count, plural, =0 {bientôt} one {# annonce} other {# annonces}}",
+    "resultsIn": "Annonces à {name}",
+    "seeAll": "Voir toutes les annonces",
+    "featuredHint": "Mises en avant par leurs propriétaires"
   },
   "Listing": {
     "perMonth": "/ mois",
     "featured": "À la une",
-    "verifiedAgent": "Agent vérifié"
+    "verifiedAgent": "Agent vérifié",
+    "types": {
+      "room": "Chambre",
+      "studio": "Studio",
+      "apartment": "Appartement",
+      "house": "Maison",
+      "duplex": "Duplex",
+      "shop": "Boutique"
+    },
+    "bedrooms": "{count, plural, one {# chambre} other {# chambres}}"
   },
   "Pricing": {
     "title": "Des prix de lancement pour tous",
@@ -51,7 +66,10 @@
     "analytics": "Statistiques des annonces",
     "prioritySupport": "Support prioritaire",
     "loading": "Chargement des tarifs…",
-    "launchOffer": "Offre de lancement"
+    "launchOffer": "Offre de lancement",
+    "perContact": "soit {price} par contact",
+    "perDay": "soit {price} par jour",
+    "pay": "Paiement MTN MoMo ou Orange Money"
   },
   "Footer": {
     "tagline": "La confiance d'abord, pour louer au Cameroun.",

@@ -7,17 +7,17 @@ export function SiteFooter() {
   const t = useTranslations("Footer");
   const nav = useTranslations("Nav");
   return (
-    <footer className="mt-16 border-t border-line bg-surface">
-      <Container className="flex flex-col gap-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <Logo />
-          <p>{t("tagline")}</p>
+    <footer className="mt-20 bg-forest-900 text-forest-100">
+      <Container className="grid gap-6 py-10 text-sm sm:grid-cols-[1fr_auto] sm:items-end">
+        <div className="space-y-3">
+          <Logo inverted />
+          <p className="max-w-xs text-forest-300">{t("tagline")}</p>
         </div>
-        <nav className="flex gap-4">
-          <Link href="/" className="hover:text-ink">{nav("home")}</Link>
-          <Link href="/tarifs" className="hover:text-ink">{nav("pricing")}</Link>
+        <nav className="flex gap-5 font-semibold">
+          <Link href="/" className="hover:text-white">{nav("home")}</Link>
+          <Link href="/tarifs" className="hover:text-white">{nav("pricing")}</Link>
         </nav>
-        <p>© 2026 Cite237. {t("rights")}</p>
+        <p className="text-forest-300 sm:col-span-2">© 2026 Cite237. {t("rights")}</p>
       </Container>
     </footer>
   );

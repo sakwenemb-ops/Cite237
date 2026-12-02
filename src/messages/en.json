@@ -11,8 +11,8 @@
     "skip": "Skip to content"
   },
   "Home": {
-    "heroTitle": "Find your home in Yaoundé, without the scams.",
-    "heroSubtitle": "Verified listings, real owners, and zero visit fees.",
+    "heroTitle": "Your next home in Yaoundé.",
+    "heroSubtitle": "Verified listings, owners you can actually reach, and never a visit fee.",
     "searchLabel": "Neighbourhood",
     "searchPlaceholder": "Bastos, Odza, Biyem-Assi…",
     "searchButton": "Search",
@@ -27,14 +27,29 @@
     "how2Text": "Unlock the number from 300 FCFA or get a Hunter Pass.",
     "how3Title": "Visit with confidence",
     "how3Text": "Moderated listings and verified agents. Report any abuse.",
-    "ownerTitle": "Are you a landlord or agent?",
+    "ownerTitle": "Got a place to rent out?",
     "ownerText": "List 2 properties for free. Feature them from 1,000 FCFA.",
-    "ownerCta": "See pricing"
+    "ownerCta": "List a property",
+    "pickNeighbourhood": "Pick a neighbourhood",
+    "allNeighbourhoods": "All neighbourhoods",
+    "listingsCount": "{count, plural, =0 {soon} one {# listing} other {# listings}}",
+    "resultsIn": "Listings in {name}",
+    "seeAll": "See all listings",
+    "featuredHint": "Promoted by their owners"
   },
   "Listing": {
     "perMonth": "/ month",
     "featured": "Featured",
-    "verifiedAgent": "Verified agent"
+    "verifiedAgent": "Verified agent",
+    "types": {
+      "room": "Room",
+      "studio": "Studio",
+      "apartment": "Apartment",
+      "house": "House",
+      "duplex": "Duplex",
+      "shop": "Shop"
+    },
+    "bedrooms": "{count, plural, one {# bedroom} other {# bedrooms}}"
   },
   "Pricing": {
     "title": "Launch prices for everyone",
@@ -51,7 +66,10 @@
     "analytics": "Listing analytics",
     "prioritySupport": "Priority support",
     "loading": "Loading prices…",
-    "launchOffer": "Launch offer"
+    "launchOffer": "Launch offer",
+    "perContact": "{price} per contact",
+    "perDay": "{price} per day",
+    "pay": "Pay with MTN MoMo or Orange Money"
   },
   "Footer": {
     "tagline": "Trust first, for renting in Cameroon.",

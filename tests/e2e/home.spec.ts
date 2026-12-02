@@ -6,14 +6,14 @@ test.describe("home", () => {
   test("French by default at /", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Trouvez votre logement");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Yaoundé");
     await expect(page.getByRole("heading", { name: "Dernières annonces" })).toBeVisible();
   });
 
   test("English at /en", async ({ page }) => {
     await page.goto("/en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Find your home");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Your next home");
   });
 
   test("language switcher keeps the page and changes the language", async ({ page }) => {
@@ -32,14 +32,21 @@ test.describe("home", () => {
     await expect(page.getByText("Agent vérifié").first()).toBeVisible();
   });
 
-  test("neighbourhood filter narrows the latest listings", async ({ page }) => {
+  test("tapping a neighbourhood chip shows that neighbourhood's listings", async ({ page }) => {
     await page.goto("/");
-    await page.getByLabel("Quartier").selectOption({ label: "Bastos" });
-    await page.getByRole("button", { name: "Rechercher" }).click();
+    const chips = page.getByRole("navigation", { name: "Choisissez un quartier" });
+    await chips.getByRole("link", { name: /^Bastos/ }).click();
     await expect(page).toHaveURL(/quartier=bastos/);
-    const latest = page.getByRole("region", { name: "Dernières annonces" });
-    await expect(latest.getByRole("listitem")).toHaveCount(1);
-    await expect(latest).toContainText("Bastos");
+    const results = page.getByRole("region", { name: "Annonces à Bastos" });
+    await expect(results.getByRole("listitem")).toHaveCount(1);
+    await expect(results).toContainText("Bastos");
+    await expect(chips.getByRole("link", { name: /^Bastos/ })).toHaveAttribute("aria-current", "page");
+  });
+
+  test("neighbourhood chips show how many listings each has", async ({ page }) => {
+    await page.goto("/");
+    const chips = page.getByRole("navigation", { name: "Choisissez un quartier" });
+    await expect(chips.getByRole("link", { name: /Odza\s*1 annonce/ })).toBeVisible();
   });
 
   test("no landlord phone number is present anywhere in the page HTML", async ({ page }) => {

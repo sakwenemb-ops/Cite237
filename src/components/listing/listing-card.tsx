@@ -1,39 +1,58 @@
 import { useTranslations } from "next-intl";
-import { Badge, Card } from "@/components/ui/primitives";
-import { HomeIcon, PinIcon, ShieldIcon, StarIcon } from "@/components/ui/icons";
+import { PinIcon, ShieldIcon } from "@/components/ui/icons";
 import { formatXAF } from "@/lib/money";
 import type { PublicListingCard } from "@/server/services/listings";
 
+const TYPES = ["room", "studio", "apartment", "house", "duplex", "shop"] as const;
+type PropertyType = (typeof TYPES)[number];
+
+/** Until photos ship (Phase 3) the image area is typographic: what it is, in big signage letters. */
+const TYPE_TONE: Record<PropertyType, string> = {
+  room: "bg-mist text-forest-700",
+  studio: "bg-forest-50 text-forest-700",
+  apartment: "bg-forest-100 text-forest-900",
+  house: "bg-forest-700 text-forest-50",
+  duplex: "bg-forest-900 text-taxi-400",
+  shop: "bg-taxi-100 text-ink",
+};
+
 export function ListingCard({ listing, locale }: { listing: PublicListingCard; locale: "fr" | "en" }) {
   const t = useTranslations("Listing");
+  const type = (TYPES as readonly string[]).includes(listing.propertyType) ? (listing.propertyType as PropertyType) : "apartment";
+
   return (
-    <Card className={`flex h-full flex-col overflow-hidden ${listing.featured ? "ring-2 ring-gold-400" : ""}`}>
-      {/* Photo placeholder until media upload ships (Phase 3) */}
-      <div className="relative grid aspect-[4/3] place-items-center bg-brand-50 text-brand-500">
-        <HomeIcon className="size-12" />
-        <div className="absolute left-2 top-2 flex flex-wrap gap-1">
+    <article
+      className={`@container group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ${
+        listing.featured ? "ring-2 ring-taxi-400" : "ring-line"
+      }`}
+    >
+      {listing.featured && <div aria-hidden className="taxi-stripe h-2" />}
+      <div className={`relative flex aspect-[16/10] flex-col justify-end p-4 ${TYPE_TONE[type]}`}>
+        <p className="font-sign text-[clamp(1.35rem,12.5cqi,2.3rem)]">{t(`types.${type}`)}</p>
+        {listing.bedrooms > 0 && type !== "room" && type !== "studio" && (
+          <p className="mt-1 text-sm font-semibold opacity-80">{t("bedrooms", { count: listing.bedrooms })}</p>
+        )}
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {listing.featured && (
-            <Badge tone="gold">
-              <StarIcon /> {t("featured")}
-            </Badge>
+            <span className="rounded-full bg-taxi-400 px-2.5 py-1 text-xs font-bold text-ink">{t("featured")}</span>
           )}
           {listing.verifiedAgent && (
-            <Badge tone="brand">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-forest-700">
               <ShieldIcon /> {t("verifiedAgent")}
-            </Badge>
+            </span>
           )}
         </div>
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 p-4">
-        <p className="text-lg font-bold text-ink">
-          {formatXAF(listing.rentMonthly, locale)}
-          <span className="text-sm font-normal text-muted"> {t("perMonth")}</span>
+      <div className="flex flex-1 flex-col gap-1 p-4">
+        <p className="text-ink">
+          <span className="font-sign-tight text-[1.35rem]">{formatXAF(listing.rentMonthly, locale)}</span>
+          <span className="text-sm text-muted"> {t("perMonth")}</span>
         </p>
-        <h3 className="line-clamp-2 font-semibold text-ink">{listing.title}</h3>
-        <p className="mt-auto flex items-center gap-1 text-sm text-muted">
+        <h3 className="line-clamp-2 text-[0.95rem] font-semibold leading-snug text-ink">{listing.title}</h3>
+        <p className="mt-auto flex items-center gap-1 pt-2 text-sm font-medium text-forest-500">
           <PinIcon /> {listing.neighbourhood}
         </p>
       </div>
-    </Card>
+    </article>
   );
 }

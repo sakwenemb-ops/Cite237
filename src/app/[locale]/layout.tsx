@@ -6,6 +6,7 @@ import { locale as rootLocale } from "next/root-params";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { routing } from "@/i18n/routing";
+import "@fontsource-variable/archivo/wdth.css";
 import "../globals.css";
 
 export function generateStaticParams() {

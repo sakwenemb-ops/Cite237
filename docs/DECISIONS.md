@@ -45,3 +45,9 @@ next-intl with `localePrefix: "as-needed"` and localised paths (`/tarifs` ↔ `/
 
 ## 014 — Cache Components: static shell + streamed data
 `cacheComponents` is on. Pages render a static shell (header, hero, explanations) instantly. Database sections are async components inside `<Suspense>` that call `connection()` first. Builds don't need a database, and slow connections see content sooner.
+
+## 015 — Visual identity: "Yaoundé street" (amends 002)
+- Forest green (`forest-*`) = trust; taxi yellow (`taxi-*`) = featured items and main actions. The taxi-door checker stripe marks featured listings.
+- Headings, prices and the logo use **Archivo** (self-hosted via `@fontsource-variable/archivo`, width axis, ~90 KB once and cached), set wide and heavy like hand-painted "À LOUER" signs (`font-sign` utility). Body text stays on system fonts, so text shows instantly and costs nothing.
+- Hero: neighbourhood chips with live listing counts instead of a dropdown, since people search by quartier and tap on phones.
+- Until photos exist, listing cards show the property type in large signage type.

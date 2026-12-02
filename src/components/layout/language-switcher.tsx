@@ -17,7 +17,7 @@ export function LanguageSwitcher() {
   const [pending, startTransition] = useTransition();
 
   return (
-    <div role="group" aria-label={t("language")} className="flex rounded-lg bg-surface p-0.5 text-sm font-semibold">
+    <div role="group" aria-label={t("language")} className="flex rounded-full bg-mist p-1 text-xs font-bold">
       {routing.locales.map((l) => (
         <button
           key={l}
@@ -31,7 +31,7 @@ export function LanguageSwitcher() {
               router.replace({ pathname, params }, { locale: l }),
             )
           }
-          className={`min-w-11 rounded-md px-2.5 py-1.5 ${l === locale ? "bg-white text-brand-700 shadow-sm" : "text-muted hover:text-ink"}`}
+          className={`h-8 min-w-9 rounded-full px-2.5 ${l === locale ? "bg-forest-700 text-white" : "text-muted hover:text-ink"}`}
         >
           {LABELS[l]}
         </button>

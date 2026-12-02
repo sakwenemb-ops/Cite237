@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { locale as rootLocale } from "next/root-params";
 import { Suspense } from "react";
 import { CheckIcon } from "@/components/ui/icons";
-import { Badge, Card, Container, SectionTitle, SkeletonCards } from "@/components/ui/primitives";
+import { Container, SkeletonCards } from "@/components/ui/primitives";
 import { formatXAF } from "@/lib/money";
 import { db } from "@/server/db";
 import { products } from "@/server/db/schema";
@@ -19,11 +19,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function PricingPage() {
   const t = useTranslations("Pricing");
   return (
-    <Container className="space-y-10 py-10">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-extrabold tracking-tight text-ink">{t("title")}</h1>
-        <p className="text-muted">{t("subtitle")}</p>
-        <p className="inline-flex items-center gap-2 rounded-lg bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-700">
+    <Container className="space-y-12 pt-10 sm:pt-14">
+      <header className="space-y-4">
+        <h1 className="font-sign max-w-[16ch] text-[2.3rem] text-ink sm:text-[3.4rem]">{t("title")}</h1>
+        <p className="max-w-[52ch] text-lg text-muted">{t("subtitle")}</p>
+        <p className="inline-flex items-center gap-2 rounded-full bg-forest-50 px-4 py-2 text-sm font-bold text-forest-700">
           <CheckIcon /> {t("free")}
         </p>
       </header>
@@ -64,38 +64,55 @@ async function PriceList() {
     return out;
   };
 
+  const perUnit = (p: Product): string | null => {
+    if (p.creditQuantity && p.creditQuantity > 1) return t("perContact", { price: formatXAF(Math.round(p.priceXaf / p.creditQuantity), lang) });
+    if (p.durationDays && p.kind !== "subscription") return t("perDay", { price: formatXAF(Math.round(p.priceXaf / p.durationDays), lang) });
+    return null;
+  };
+
   return (
-    <div className="space-y-10">
+    <div className="space-y-14">
       {groups.map((g) => (
-        <section key={g.title} className="space-y-4">
-          <SectionTitle>{g.title}</SectionTitle>
+        <section key={g.title} className="space-y-5">
+          <h2 className="font-sign text-[1.6rem] text-ink sm:text-[2rem]">{g.title}</h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {g.items.map((p) => (
-              <li key={p.code}>
-                <Card className="flex h-full flex-col gap-3 p-5">
-                  <h3 className="font-bold text-ink">{lang === "en" ? p.nameEn : p.nameFr}</h3>
-                  <div>
-                    {p.regularPriceXaf && p.regularPriceXaf > p.priceXaf && (
-                      <div className="flex items-center gap-2">
-                        <s className="text-sm text-muted">{formatXAF(p.regularPriceXaf, lang)}</s>
-                        <Badge tone="gold">{t("launchOffer")}</Badge>
-                      </div>
-                    )}
-                    <p className="text-2xl font-extrabold text-brand-700">{formatXAF(p.priceXaf, lang)}</p>
-                  </div>
-                  <ul className="space-y-1 text-sm text-muted">
-                    {details(p).map((d) => (
-                      <li key={d} className="flex items-start gap-1.5">
-                        <CheckIcon className="mt-0.5 size-4 shrink-0 text-brand-600" /> {d}
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              </li>
-            ))}
+            {g.items.map((p) => {
+              const top = p.features.verifiedBadge === true; // Pro Agent tier gets the dark card
+              return (
+                <li key={p.code}>
+                  <article
+                    className={`flex h-full flex-col gap-4 rounded-[var(--radius-card)] p-5 ${
+                      top ? "bg-forest-900 text-white" : "bg-white ring-1 ring-line"
+                    }`}
+                  >
+                    <h3 className={`text-base font-bold ${top ? "text-white" : "text-ink"}`}>{lang === "en" ? p.nameEn : p.nameFr}</h3>
+                    <div>
+                      {p.regularPriceXaf && p.regularPriceXaf > p.priceXaf && (
+                        <p className="flex flex-wrap items-center gap-2 text-sm">
+                          <s className={top ? "text-forest-300" : "text-muted"}>{formatXAF(p.regularPriceXaf, lang)}</s>
+                          <span className="rounded-full bg-taxi-400 px-2 py-0.5 text-xs font-bold text-ink">{t("launchOffer")}</span>
+                        </p>
+                      )}
+                      <p className={`font-sign-tight mt-1 text-[2rem] leading-tight ${top ? "text-taxi-400" : "text-forest-700"}`}>
+                        {formatXAF(p.priceXaf, lang)}
+                      </p>
+                      {perUnit(p) && <p className={`text-sm ${top ? "text-forest-100" : "text-muted"}`}>{perUnit(p)}</p>}
+                    </div>
+                    <ul className={`mt-auto space-y-1.5 border-t pt-4 text-sm ${top ? "border-white/15 text-forest-100" : "border-line text-muted"}`}>
+                      {details(p).map((d) => (
+                        <li key={d} className="flex items-start gap-2">
+                          <CheckIcon className={`mt-0.5 size-4 shrink-0 ${top ? "text-taxi-400" : "text-forest-500"}`} /> {d}
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}
+      <p className="text-sm text-muted">{t("pay")}</p>
     </div>
   );
 }
