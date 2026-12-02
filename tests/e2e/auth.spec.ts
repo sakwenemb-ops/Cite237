@@ -15,11 +15,18 @@ async function requestCode(page: Page, phone: string) {
   await expect(page.getByLabel("Code à 6 chiffres")).toBeVisible();
 }
 
+/** Waits until the code screen is shown, then polls the mock SMS outbox (no fixed sleeps, no races). */
 async function readCode(page: Page, phone: string): Promise<string> {
-  const res = await page.request.get(`/api/dev/last-sms?to=${phone}`);
-  const body = await res.json();
-  expect(body.code).toMatch(/^\d{6}$/);
-  return body.code;
+  await expect(page.getByLabel("Code à 6 chiffres")).toBeVisible();
+  let code: string | null = null;
+  await expect
+    .poll(async () => {
+      const body = await (await page.request.get(`/api/dev/last-sms?to=${phone}`)).json();
+      code = body.code;
+      return code;
+    }, { timeout: 5000 })
+    .toMatch(/^\d{6}$/);
+  return code!;
 }
 
 test("sign up: phone → SMS code → name and role → account; then log out", async ({ page }) => {
