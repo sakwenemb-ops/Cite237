@@ -1,6 +1,6 @@
-# Verified Rentals (working name)
+# Cite237
 
-Verified rental listings platform for Cameroon — Next.js, TypeScript, PostgreSQL (Drizzle ORM), Tailwind, next-intl, Vitest, Playwright.
+A verified real estate house listing for Cameroonians in all cities — built with Next.js, TypeScript, PostgreSQL (Drizzle ORM), Tailwind, next-intl, Vitest and Playwright.
 
 ## Setup
 ```bash

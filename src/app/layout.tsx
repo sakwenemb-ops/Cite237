@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Verified Rentals",
-  description: "Verified rental listings in Cameroon",
+  title: "Cite237",
+  description: "Verified house listings for Cameroonians in all cities",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
