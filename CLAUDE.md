@@ -24,7 +24,8 @@ Cite237 is a verified house and apartment listing platform for Cameroon, launchi
 - ✅ Phase 2: phone + SMS-code login (`/connexion`), onboarding (`/bienvenue`, name + tenant/landlord/agent), account page (`/compte`), header account button, logout. Rules in DECISIONS 016. Dev: codes are in the dev-server log or `GET /api/dev/last-sms?to=6XXXXXXXX`.
 - ✅ Phase 3a: listing page with contact paywall, Mobile Money checkout + waiting screen, pricing "Acheter" buttons, owner boost purchase (DECISIONS 017). E2E: 30 tests incl. the full pay-and-unlock journey.
 - ✅ Phase 3b: "Mes annonces" dashboard, new-listing form, manage page (photos, text, status, boosts), photo pipeline (client shrink → server decode/resize/WebP/strip GPS), media serving rules, photos on cards + gallery (DECISIONS 018).
-- ⏭ **Next: Phase 4:** verification (verifier role, field visit checklist with geotagged photos, "Vérifiée" badge, admin assignment). Then search page with filters, admin dashboard.
+- ✅ Phase 4: verification. Owner request → admin assigns (`/admin/verifications`) → verifier visit (`/verifications/[taskId]`: GPS, evidence photos, 6-point checklist) → admin approves → "Vérifiée" badge for 90 days (DECISIONS 019). Staff: `pnpm staff add|remove|list`.
+- ⏭ **Next: Phase 5:** search page with filters (neighbourhood, price, type, bedrooms, verified only), then admin dashboard (moderation, users, payments).
 - Before launch: SMS provider, payment aggregator, S3/R2 storage, OCR provider.
 - Open business items: choose and sandbox-test one payment aggregator; grant plan-included boost days automatically; OCR worker and photo watermarking; legal review of terms, refunds and VAT.
 

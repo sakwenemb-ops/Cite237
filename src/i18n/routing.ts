@@ -18,6 +18,9 @@ export const routing = defineRouting({
     "/mes-annonces": { fr: "/mes-annonces", en: "/my-listings" },
     "/mes-annonces/nouvelle": { fr: "/mes-annonces/nouvelle", en: "/my-listings/new" },
     "/mes-annonces/[id]": { fr: "/mes-annonces/[id]", en: "/my-listings/[id]" },
+    "/verifications": "/verifications",
+    "/verifications/[taskId]": "/verifications/[taskId]",
+    "/admin/verifications": "/admin/verifications",
   },
 });
 

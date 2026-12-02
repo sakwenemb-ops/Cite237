@@ -27,7 +27,7 @@ async function shrink(file: File): Promise<Blob> {
   }
 }
 
-export function PhotoUploader({ listingId, remaining }: { listingId: string; remaining: number }) {
+export function PhotoUploader({ listingId, remaining, endpoint, capture }: { listingId: string; remaining: number; endpoint?: string; capture?: boolean }) {
   const t = useTranslations("Publisher");
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -44,7 +44,7 @@ export function PhotoUploader({ listingId, remaining }: { listingId: string; rem
       const body = new FormData();
       body.append("photo", await shrink(file), "photo.jpg");
       try {
-        const res = await fetch(`/api/listings/${listingId}/media`, { method: "POST", body });
+        const res = await fetch(endpoint ?? `/api/listings/${listingId}/media`, { method: "POST", body });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
           failed.push(err?.error?.message ?? "generic");
@@ -69,6 +69,7 @@ export function PhotoUploader({ listingId, remaining }: { listingId: string; rem
         type="file"
         accept="image/jpeg,image/png,image/webp"
         multiple
+        {...(capture ? { capture: "environment" as const } : {})}
         className="sr-only"
         disabled={!!progress || remaining <= 0}
         onChange={(e) => upload(e.target.files)}

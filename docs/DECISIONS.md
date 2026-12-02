@@ -78,3 +78,12 @@ next-intl with `localePrefix: "as-needed"` and localised paths (`/tarifs` ↔ `/
 - A house hunter can switch to landlord/agent from the publish page (one-way; staff roles untouched).
 - Forms re-mount from server-returned values after an error (React resets forms after actions, which would otherwise wipe selects and radios).
 - Unpublished/paused listing URLs render "Page introuvable" in a streamed page (status 200 + noindex), not a 404 status.
+
+## 019 — Verification (Phase 4)
+- **Free at launch.** The owner of a live listing taps "Demander la vérification". One open request per listing (enforced by a unique index). Verification could become a paid product later; the flow already has a request step to charge at.
+- Flow: requested → (admin) assigned → (verifier on site) submitted → (admin) approved or rejected. The owner can cancel until the visit is submitted. Every step is checked in `domain/verification.ts` and written to `audit_log`.
+- The visit: the verifier calls the owner (number shown only to staff), goes on site, records the **phone's GPS position** (must be inside Cameroon; accuracy over 100 m is flagged to the admin), takes **2–8 evidence photos** with the camera, and answers a 6-point checklist. Three points are critical (owner identity, photos match, description matches): if any is "no", approval is impossible.
+- Approval sets the **"Vérifiée" badge for 90 days**, copies the visit GPS to the property, and sends the owner an SMS. The badge disappears by itself at expiry; the owner can ask again from 14 days before.
+- Evidence photos are **private**: only admins and the assigned verifier can open them, never cached. Their GPS metadata is stripped like all photos; the location kept is the one recorded by the visit form.
+- Staff pages (`/verifications`, `/admin/verifications`) return "Page introuvable" to anyone without the role. Staff accounts are created from the server with `pnpm staff add 6XXXXXXXX admin|verifier "Nom"` (never through sign-up).
+- Not done yet: verifier pay/tracking, automatic reminders before expiry, re-verification on big edits to a listing.

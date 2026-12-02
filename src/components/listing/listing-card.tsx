@@ -47,7 +47,12 @@ export function ListingCard({ listing, locale }: { listing: PublicListingCard; l
             )}
           </>
         )}
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+        <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1.5">
+          {listing.verified && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-forest-700 px-2.5 py-1 text-xs font-bold text-white">
+              <ShieldIcon /> {t("verified")}
+            </span>
+          )}
           {listing.featured && (
             <span className="rounded-full bg-taxi-400 px-2.5 py-1 text-xs font-bold text-ink">{t("featured")}</span>
           )}

@@ -18,7 +18,7 @@ export async function resetDb() {
 }
 
 let phoneCounter = 0;
-export async function createUser(role: "tenant" | "landlord" | "agent" | "admin", extra: Partial<typeof users.$inferInsert> = {}) {
+export async function createUser(role: "tenant" | "landlord" | "agent" | "verifier" | "admin", extra: Partial<typeof users.$inferInsert> = {}) {
   phoneCounter++;
   const phone = `+2376770${String(phoneCounter).padStart(5, "0")}`;
   const [u] = await db

@@ -193,6 +193,8 @@ export type PublicListingCard = {
   /** First moderated photo, if any. */
   coverKey: string | null;
   featured: boolean;
+  /** Field-verified by Cite237 (badge valid 90 days). */
+  verified: boolean;
   verifiedAgent: boolean;
   publishedAt: Date | null;
 };
@@ -221,6 +223,7 @@ export async function searchListings(
       neighbourhoodSlug: neighbourhoods.slug,
       propertyType: sql<string>`p.type`,
       bedrooms: sql<number>`p.bedrooms`.mapWith(Number),
+      verified: sql<boolean>`(${listings.verificationExpiresAt} is not null and ${listings.verificationExpiresAt} > ${now})`,
       coverKey: sql<string | null>`(select storage_key from ${listingMedia} m where m.listing_id = ${listings.id} and m.moderation_status = 'clean' order by m.sort_order, m.created_at limit 1)`,
       featured,
       publishedAt: listings.publishedAt,
@@ -239,7 +242,7 @@ export async function searchListings(
     .offset(opts.offset ?? 0);
 
   const badges = await verifiedAgentIds(database, [...new Set(rows.map((r) => r.publisherId))], now);
-  return rows.map(({ publisherId, ...r }) => ({ ...r, featured: Boolean(r.featured), verifiedAgent: badges.has(publisherId) }));
+  return rows.map(({ publisherId, ...r }) => ({ ...r, featured: Boolean(r.featured), verified: Boolean(r.verified), verifiedAgent: badges.has(publisherId) }));
 }
 
 /** Homepage carousel: only boosted listings. */

@@ -11,7 +11,9 @@
     "skip": "Skip to content",
     "login": "Log in",
     "account": "My account",
-    "myListings": "My listings"
+    "myListings": "My listings",
+    "visits": "My visits",
+    "verifications": "Verifications"
   },
   "Home": {
     "heroTitle": "Your next home in Yaoundé.",
@@ -52,7 +54,8 @@
       "duplex": "Duplex",
       "shop": "Shop"
     },
-    "bedrooms": "{count, plural, one {# bedroom} other {# bedrooms}}"
+    "bedrooms": "{count, plural, one {# bedroom} other {# bedrooms}}",
+    "verified": "Verified"
   },
   "Pricing": {
     "title": "Launch prices for everyone",
@@ -188,7 +191,8 @@
       "rate_limited": "Daily contact limit reached. Try again tomorrow.",
       "not_found": "This listing is no longer available.",
       "generic": "Something went wrong. Try again."
-    }
+    },
+    "verifiedOn": "Visited and verified by Cite237 on {date}"
   },
   "Checkout": {
     "title": "Checkout",
@@ -316,6 +320,85 @@
       "unsupported_format": "Unsupported format (JPEG, PNG or WebP).",
       "corrupt": "This file isn't a valid image.",
       "too_many_photos": "12 photos maximum.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "Verify": {
+    "ownerTitle": "Cite237 verification",
+    "ownerIntro": "A Cite237 agent visits the property and checks your identity and the photos. Verified listings show the Verified badge for 90 days.",
+    "request": "Request verification (free)",
+    "requested": "Request sent. A verifier will call you to book the visit.",
+    "assigned": "A verifier has been assigned and will call you to book the visit.",
+    "submitted": "Visit done. The result is being reviewed.",
+    "verifiedUntil": "Verified until {date}",
+    "rejected": "Last verification refused: {reason}",
+    "cancel": "Cancel the request",
+    "onlyLive": "Publish the listing to request verification.",
+    "status": {
+      "requested": "Requested",
+      "assigned": "Assigned",
+      "submitted": "To review",
+      "approved": "Approved",
+      "rejected": "Refused",
+      "cancelled": "Cancelled"
+    },
+    "queueTitle": "Verifications",
+    "queueEmpty": "No open requests.",
+    "assignTo": "Assign to",
+    "assign": "Assign",
+    "chooseVerifier": "Choose a verifier",
+    "review": "Review",
+    "visitsTitle": "My visits",
+    "visitsEmpty": "No visits assigned right now.",
+    "open": "Open",
+    "owner": "Owner",
+    "call": "Call",
+    "address": "Address",
+    "visitTitle": "Verification visit",
+    "step1": "GPS position on site",
+    "captureGps": "Record my position",
+    "gpsOk": "Position recorded: {lat}, {lng} (accuracy {accuracy} m)",
+    "gpsPoor": "Low accuracy ({accuracy} m). Try again outdoors if you can.",
+    "gpsDenied": "Allow location in your browser to continue.",
+    "step2": "Visit photos",
+    "photosHint": "At least 2 photos taken on site (front, main room…). They stay private.",
+    "step3": "Checks",
+    "yes": "Yes",
+    "no": "No",
+    "checks": {
+      "owner_identity": "Owner present, ID matches the account",
+      "photos_match": "The listing photos match the property",
+      "matches_description": "Type, rooms and description are accurate",
+      "water": "Water available",
+      "electricity": "Electricity available",
+      "access": "Access is passable (road, path)"
+    },
+    "critical": "Required",
+    "notes": "Notes",
+    "submit": "Send the report",
+    "submitted_ok": "Report sent. Thank you!",
+    "reviewTitle": "Visit report",
+    "visitedAt": "Visited on {date}",
+    "gps": "GPS position",
+    "openMap": "Open in map",
+    "approve": "Approve (90-day badge)",
+    "reject": "Refuse",
+    "reason": "Reason for refusal (sent to the owner)",
+    "criticalFailed": "A required check failed: this verification can't be approved.",
+    "decided": "Decision saved.",
+    "errors": {
+      "already_requested": "A request is already in progress.",
+      "already_verified": "This listing is already verified.",
+      "listing_not_live": "Publish the listing to request verification.",
+      "not_a_verifier": "Choose a verifier.",
+      "conflict_of_interest": "The verifier can't be the owner.",
+      "checklist_incomplete": "Answer every check.",
+      "invalid_location": "Invalid GPS position. Record your position on site.",
+      "photos_required": "Add at least 2 visit photos.",
+      "critical_check_failed": "A required check failed.",
+      "reason_required": "Give a reason (5 characters minimum).",
+      "invalid_transition": "Not possible in the current state.",
+      "forbidden": "Not allowed.",
       "generic": "Something went wrong. Try again."
     }
   }

@@ -52,3 +52,23 @@ export async function demoListingId(titleLike: string): Promise<string> {
   if (!rows[0]) throw new Error(`demo listing "${titleLike}" not found — run pnpm db:seed:demo`);
   return rows[0].id;
 }
+
+/** Logs in an existing, already-onboarded account (e.g. staff created with `pnpm staff add`). */
+export async function loginExisting(page: Page, phone: string) {
+  await page.goto("/connexion");
+  await page.getByLabel("Numéro de téléphone").fill(phone);
+  await page.getByRole("button", { name: "Recevoir le code" }).click();
+  await page.getByLabel("Code à 6 chiffres").fill(await readCode(page, phone));
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await page.waitForURL(/\/compte$/);
+}
+
+/** Creates an onboarded staff account directly (same effect as `pnpm staff add`). */
+export async function createStaff(role: "admin" | "verifier", name: string): Promise<string> {
+  const phone = randomPhone();
+  await testDb().query(
+    "insert into users (phone, full_name, role, onboarded_at) values ($1, $2, $3, now())",
+    [`+237${phone}`, name, role],
+  );
+  return phone;
+}

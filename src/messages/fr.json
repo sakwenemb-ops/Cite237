@@ -11,7 +11,9 @@
     "skip": "Aller au contenu",
     "login": "Se connecter",
     "account": "Mon compte",
-    "myListings": "Mes annonces"
+    "myListings": "Mes annonces",
+    "visits": "Mes visites",
+    "verifications": "Vérifications"
   },
   "Home": {
     "heroTitle": "Votre prochain chez‑vous à Yaoundé.",
@@ -52,7 +54,8 @@
       "duplex": "Duplex",
       "shop": "Boutique"
     },
-    "bedrooms": "{count, plural, one {# chambre} other {# chambres}}"
+    "bedrooms": "{count, plural, one {# chambre} other {# chambres}}",
+    "verified": "Vérifiée"
   },
   "Pricing": {
     "title": "Des prix de lancement pour tous",
@@ -188,7 +191,8 @@
       "rate_limited": "Limite de contacts atteinte pour aujourd'hui. Réessayez demain.",
       "not_found": "Cette annonce n'est plus disponible.",
       "generic": "Une erreur est survenue. Réessayez."
-    }
+    },
+    "verifiedOn": "Visitée et vérifiée par Cite237 le {date}"
   },
   "Checkout": {
     "title": "Paiement",
@@ -316,6 +320,85 @@
       "unsupported_format": "Format non pris en charge (JPEG, PNG ou WebP).",
       "corrupt": "Ce fichier n'est pas une image valide.",
       "too_many_photos": "12 photos maximum.",
+      "generic": "Une erreur est survenue. Réessayez."
+    }
+  },
+  "Verify": {
+    "ownerTitle": "Vérification Cite237",
+    "ownerIntro": "Un agent Cite237 visite le logement, vérifie votre identité et les photos. Les annonces vérifiées affichent le badge Vérifiée pendant 90 jours.",
+    "request": "Demander la vérification (gratuit)",
+    "requested": "Demande envoyée. Un vérificateur vous appellera pour fixer la visite.",
+    "assigned": "Un vérificateur a été désigné. Il vous appellera pour fixer la visite.",
+    "submitted": "Visite effectuée. Résultat en cours de validation.",
+    "verifiedUntil": "Vérifiée jusqu'au {date}",
+    "rejected": "Dernière vérification refusée : {reason}",
+    "cancel": "Annuler la demande",
+    "onlyLive": "Publiez l'annonce pour pouvoir demander la vérification.",
+    "status": {
+      "requested": "Demandée",
+      "assigned": "Assignée",
+      "submitted": "À valider",
+      "approved": "Approuvée",
+      "rejected": "Refusée",
+      "cancelled": "Annulée"
+    },
+    "queueTitle": "Vérifications",
+    "queueEmpty": "Aucune demande en cours.",
+    "assignTo": "Assigner à",
+    "assign": "Assigner",
+    "chooseVerifier": "Choisir un vérificateur",
+    "review": "Examiner",
+    "visitsTitle": "Mes visites",
+    "visitsEmpty": "Aucune visite assignée pour le moment.",
+    "open": "Ouvrir",
+    "owner": "Propriétaire",
+    "call": "Appeler",
+    "address": "Adresse",
+    "visitTitle": "Visite de vérification",
+    "step1": "Position GPS sur place",
+    "captureGps": "Enregistrer ma position",
+    "gpsOk": "Position enregistrée : {lat}, {lng} (précision {accuracy} m)",
+    "gpsPoor": "Précision faible ({accuracy} m). Réessayez à l'extérieur si possible.",
+    "gpsDenied": "Autorisez la localisation dans le navigateur pour continuer.",
+    "step2": "Photos de la visite",
+    "photosHint": "Au moins 2 photos prises sur place (façade, pièce principale…). Elles restent privées.",
+    "step3": "Contrôles",
+    "yes": "Oui",
+    "no": "Non",
+    "checks": {
+      "owner_identity": "Propriétaire présent, pièce d'identité conforme au compte",
+      "photos_match": "Les photos de l'annonce correspondent au logement",
+      "matches_description": "Type, nombre de pièces et description exacts",
+      "water": "Eau disponible",
+      "electricity": "Électricité disponible",
+      "access": "Accès praticable (route, chemin)"
+    },
+    "critical": "Obligatoire",
+    "notes": "Remarques",
+    "submit": "Envoyer le rapport",
+    "submitted_ok": "Rapport envoyé. Merci !",
+    "reviewTitle": "Rapport de visite",
+    "visitedAt": "Visite le {date}",
+    "gps": "Position GPS",
+    "openMap": "Voir sur la carte",
+    "approve": "Approuver (badge 90 jours)",
+    "reject": "Refuser",
+    "reason": "Motif du refus (envoyé au propriétaire)",
+    "criticalFailed": "Un contrôle obligatoire a échoué : la vérification ne peut pas être approuvée.",
+    "decided": "Décision enregistrée.",
+    "errors": {
+      "already_requested": "Une demande est déjà en cours.",
+      "already_verified": "Cette annonce est déjà vérifiée.",
+      "listing_not_live": "Publiez l'annonce pour demander la vérification.",
+      "not_a_verifier": "Choisissez un vérificateur.",
+      "conflict_of_interest": "Le vérificateur ne peut pas être le propriétaire.",
+      "checklist_incomplete": "Répondez à tous les contrôles.",
+      "invalid_location": "Position GPS invalide. Enregistrez votre position sur place.",
+      "photos_required": "Ajoutez au moins 2 photos de la visite.",
+      "critical_check_failed": "Un contrôle obligatoire a échoué.",
+      "reason_required": "Indiquez un motif (5 caractères minimum).",
+      "invalid_transition": "Action impossible dans l'état actuel.",
+      "forbidden": "Action non autorisée.",
       "generic": "Une erreur est survenue. Réessayez."
     }
   }

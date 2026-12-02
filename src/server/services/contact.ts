@@ -32,6 +32,8 @@ export type ListingDetail = {
   isOwner: boolean;
   publisherRole: "landlord" | "agent" | string;
   featured: boolean;
+  verified: boolean;
+  verifiedAt: Date | null;
   verifiedAgent: boolean;
   media: { id: string; storageKey: string; kind: string; width: number | null; height: number | null }[];
   contact:
@@ -105,6 +107,8 @@ export async function getListingForViewer(listingId: string, viewer: Viewer, dat
     isOwner,
     publisherRole: row.publisherRole,
     featured: Boolean(row.featured),
+    verified: !!l.verificationExpiresAt && l.verificationExpiresAt > now,
+    verifiedAt: l.verifiedAt,
     verifiedAgent: badges.has(l.publisherId),
     media,
     contact: access.allowed

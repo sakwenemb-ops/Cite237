@@ -15,7 +15,8 @@
     "db:migrate": "drizzle-kit migrate",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "db:seed": "tsx --tsconfig tsconfig.json scripts/seed.mts",
-    "db:seed:demo": "tsx --tsconfig tsconfig.json scripts/seed-demo.mts"
+    "db:seed:demo": "tsx --tsconfig tsconfig.json scripts/seed-demo.mts",
+    "staff": "tsx --tsconfig tsconfig.json scripts/staff.mts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",

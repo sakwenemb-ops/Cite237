@@ -51,6 +51,14 @@ export const subscriptionStatus = pgEnum("subscription_status", ["active", "expi
 export const unlockSource = pgEnum("unlock_source", ["pass", "credit", "owner", "admin"]);
 export const moderationStatus = pgEnum("moderation_status", ["pending", "clean", "flagged", "rejected"]);
 export const violationAction = pgEnum("violation_action", ["blocked", "redacted", "flagged_for_review"]);
+export const verificationStatus = pgEnum("verification_status", [
+  "requested",
+  "assigned",
+  "submitted",
+  "approved",
+  "rejected",
+  "cancelled",
+]);
 export const listingEventType = pgEnum("listing_event_type", [
   "view",
   "contact_unlock",
@@ -143,6 +151,9 @@ export const properties = pgTable(
     type: text("type").notNull(), // room | studio | apartment | house | duplex | shop
     bedrooms: integer("bedrooms").notNull().default(0),
     landmarkAddress: text("landmark_address"),
+    /** GPS position recorded by the verifier on site (not entered by the owner). */
+    verifiedLat: text("verified_lat"),
+    verifiedLng: text("verified_lng"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -164,6 +175,9 @@ export const listings = pgTable(
     contactPhone: text("contact_phone").notNull(),
     contactWhatsapp: text("contact_whatsapp"),
     publishedAt: ts("published_at"),
+    /** Set when a field visit is approved; the badge shows while verificationExpiresAt is in the future. */
+    verifiedAt: ts("verified_at"),
+    verificationExpiresAt: ts("verification_expires_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -191,6 +205,64 @@ export const listingMedia = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("listing_media_listing_idx").on(t.listingId)],
+);
+
+/* ───────────────────────── Verification ───────────────────────── */
+
+export const verificationTasks = pgTable(
+  "verification_tasks",
+  {
+    id: id(),
+    listingId: uuid("listing_id").notNull().references(() => listings.id, { onDelete: "cascade" }),
+    requestedBy: uuid("requested_by").notNull().references(() => users.id),
+    assignedVerifierId: uuid("assigned_verifier_id").references(() => users.id),
+    assignedBy: uuid("assigned_by").references(() => users.id),
+    status: verificationStatus("status").notNull().default("requested"),
+    visitedAt: ts("visited_at"),
+    visitLat: text("visit_lat"),
+    visitLng: text("visit_lng"),
+    visitAccuracyM: integer("visit_accuracy_m"),
+    notes: text("notes"),
+    decidedBy: uuid("decided_by").references(() => users.id),
+    decidedAt: ts("decided_at"),
+    rejectionReason: text("rejection_reason"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("verification_tasks_status_idx").on(t.status, t.createdAt),
+    index("verification_tasks_verifier_idx").on(t.assignedVerifierId, t.status),
+    // At most one open task per listing.
+    uniqueIndex("verification_tasks_one_open_uq")
+      .on(t.listingId)
+      .where(sql`status in ('requested', 'assigned', 'submitted')`),
+  ],
+);
+
+export const verificationChecks = pgTable(
+  "verification_checks",
+  {
+    id: id(),
+    taskId: uuid("task_id").notNull().references(() => verificationTasks.id, { onDelete: "cascade" }),
+    itemKey: text("item_key").notNull(),
+    passed: boolean("passed").notNull(),
+    note: text("note"),
+  },
+  (t) => [uniqueIndex("verification_checks_task_item_uq").on(t.taskId, t.itemKey)],
+);
+
+/** Evidence photos taken by the verifier. Private: staff and nobody else. */
+export const verificationPhotos = pgTable(
+  "verification_photos",
+  {
+    id: id(),
+    taskId: uuid("task_id").notNull().references(() => verificationTasks.id, { onDelete: "cascade" }),
+    storageKey: text("storage_key").notNull().unique(),
+    width: integer("width"),
+    height: integer("height"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("verification_photos_task_idx").on(t.taskId)],
 );
 
 /* ───────────────────────── Catalogue ───────────────────────── */

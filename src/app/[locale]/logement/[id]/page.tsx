@@ -84,11 +84,11 @@ async function ListingView({ params }: { params: PageProps<"/[locale]/logement/[
       </Link>
 
       {listing.media.length > 0 ? (
-        <Gallery listing={listing} typeLabel={tl(`types.${type}` as "types.apartment")} featuredLabel={tl("featured")} verifiedLabel={tl("verifiedAgent")} />
+        <Gallery listing={listing} typeLabel={tl(`types.${type}` as "types.apartment")} featuredLabel={tl("featured")} verifiedLabel={tl("verifiedAgent")} verifiedText={tl("verified")} />
       ) : (
         <div className={`relative mt-4 flex aspect-[16/10] flex-col justify-end overflow-hidden rounded-[var(--radius-panel)] p-6 sm:aspect-[21/8] sm:p-10 ${TYPE_TONE[type]}`}>
           {listing.featured && <div aria-hidden className="taxi-stripe absolute inset-x-0 top-0 h-2.5" />}
-          <Badges listing={listing} featuredLabel={tl("featured")} verifiedLabel={tl("verifiedAgent")} />
+          <Badges listing={listing} featuredLabel={tl("featured")} verifiedLabel={tl("verifiedAgent")} verifiedText={tl("verified")} />
           <p className="font-sign text-[clamp(2.4rem,9vw,5.5rem)]">{tl(`types.${type}` as "types.apartment")}</p>
           {showBedrooms && <p className="mt-1 text-lg font-semibold opacity-80">{tl("bedrooms", { count: listing.bedrooms })}</p>}
         </div>
@@ -101,6 +101,12 @@ async function ListingView({ params }: { params: PageProps<"/[locale]/logement/[
             <span className="text-lg text-muted"> {tl("perMonth")}</span>
           </p>
           <h1 className="text-2xl font-bold leading-snug text-ink sm:text-3xl">{listing.title}</h1>
+          {listing.verified && listing.verifiedAt && (
+            <p className="inline-flex items-center gap-2 rounded-[var(--radius-control)] bg-forest-50 px-3 py-2 font-semibold text-forest-900">
+              <ShieldIcon className="size-5 text-forest-700" />
+              {t("verifiedOn", { date: format.dateTime(listing.verifiedAt, { day: "numeric", month: "long", year: "numeric" }) })}
+            </p>
+          )}
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
             <span className="flex items-center gap-1 font-semibold text-forest-500">
               <PinIcon /> {listing.neighbourhood}, Yaoundé
@@ -234,9 +240,14 @@ async function ContactBox({ listing, viewerId, locale }: { listing: ListingDetai
   );
 }
 
-function Badges({ listing, featuredLabel, verifiedLabel }: { listing: ListingDetail; featuredLabel: string; verifiedLabel: string }) {
+function Badges({ listing, featuredLabel, verifiedLabel, verifiedText }: { listing: ListingDetail; featuredLabel: string; verifiedLabel: string; verifiedText: string }) {
   return (
     <div className="absolute left-4 top-5 z-10 flex flex-wrap gap-2 sm:left-8 sm:top-7">
+      {listing.verified && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-sm font-bold text-forest-700 shadow-sm">
+          <ShieldIcon /> {verifiedText}
+        </span>
+      )}
       {listing.featured && <span className="rounded-full bg-taxi-400 px-3 py-1 text-sm font-bold text-ink">{featuredLabel}</span>}
       {listing.verifiedAgent && (
         <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-sm font-bold text-forest-700">
@@ -248,11 +259,11 @@ function Badges({ listing, featuredLabel, verifiedLabel }: { listing: ListingDet
 }
 
 /** Main photo + swipeable strip (native scroll-snap: no JS, light on low-end phones). */
-function Gallery({ listing, typeLabel, featuredLabel, verifiedLabel }: { listing: ListingDetail; typeLabel: string; featuredLabel: string; verifiedLabel: string }) {
+function Gallery({ listing, typeLabel, featuredLabel, verifiedLabel, verifiedText }: { listing: ListingDetail; typeLabel: string; featuredLabel: string; verifiedLabel: string; verifiedText: string }) {
   return (
     <div className="relative mt-4">
       {listing.featured && <div aria-hidden className="taxi-stripe absolute inset-x-0 top-0 z-10 h-2.5 rounded-t-[var(--radius-panel)]" />}
-      <Badges listing={listing} featuredLabel={featuredLabel} verifiedLabel={verifiedLabel} />
+      <Badges listing={listing} featuredLabel={featuredLabel} verifiedLabel={verifiedLabel} verifiedText={verifiedText} />
       <ul className="flex snap-x snap-mandatory gap-2 overflow-x-auto rounded-[var(--radius-panel)]" aria-label={typeLabel}>
         {listing.media.map((m, i) => (
           <li key={m.id} className="w-full shrink-0 snap-center sm:w-[85%] lg:w-[70%]">
