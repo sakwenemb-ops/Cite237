@@ -65,13 +65,17 @@ export const users = pgTable("users", {
   id: id(),
   phone: text("phone").notNull().unique(), // E.164: +2376XXXXXXXX
   phoneVerifiedAt: ts("phone_verified_at"),
-  fullName: text("full_name").notNull(),
+  /** Null until onboarding is completed. */
+  fullName: text("full_name"),
   email: text("email"),
   role: userRole("role").notNull().default("tenant"),
   locale: text("locale").notNull().default("fr"),
   kycStatus: kycStatus("kyc_status").notNull().default("not_submitted"),
   status: userStatus("status").notNull().default("active"),
   bypassStrikes: integer("bypass_strikes").notNull().default(0),
+  /** Set when the user has chosen a role and given a name. */
+  onboardedAt: ts("onboarded_at"),
+  lastLoginAt: ts("last_login_at"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -86,6 +90,28 @@ export const sessions = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+/**
+ * One-time login codes sent by SMS. Only an HMAC of the code is stored.
+ * Rows double as the rate-limit ledger (per phone and per IP).
+ */
+export const otpCodes = pgTable(
+  "otp_codes",
+  {
+    id: id(),
+    phone: text("phone").notNull(),
+    codeHash: text("code_hash").notNull(),
+    /** HMAC of the requester IP — enough for rate limiting, not a stored IP address. */
+    ipHash: text("ip_hash").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    expiresAt: ts("expires_at").notNull(),
+    consumedAt: ts("consumed_at"),
+    /** Superseded by a newer code or locked after too many attempts. */
+    invalidatedAt: ts("invalidated_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("otp_codes_phone_created_idx").on(t.phone, t.createdAt), index("otp_codes_ip_created_idx").on(t.ipHash, t.createdAt)],
 );
 
 /* ───────────────────────── Places & listings ───────────────────────── */

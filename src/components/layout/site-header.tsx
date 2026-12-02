@@ -2,6 +2,8 @@ import { useTranslations } from "next-intl";
 import { buttonClasses } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { Link } from "@/i18n/navigation";
+import { Suspense } from "react";
+import { AccountButton } from "./account-button";
 import { LanguageSwitcher } from "./language-switcher";
 
 /** Mark: a taxi-yellow sign with a house outline. Wordmark set in the signage face. */
@@ -32,15 +34,18 @@ export function SiteHeader() {
           <Logo />
         </Link>
         <nav className="flex items-center gap-1.5 sm:gap-3">
-          <Link href="/tarifs" className="rounded-lg px-2.5 py-2 text-sm font-semibold text-muted hover:text-ink">
+          <Link href="/tarifs" className="hidden rounded-lg px-2.5 py-2 text-sm font-semibold text-muted hover:text-ink sm:block">
             {t("pricing")}
           </Link>
           <LanguageSwitcher />
-          <span className="hidden sm:block">
+          <span className="hidden md:block">
             <Link href="/tarifs" className={buttonClasses({ variant: "gold" })}>
               {t("publish")}
             </Link>
           </span>
+          <Suspense fallback={<span aria-hidden className="size-10 animate-pulse rounded-full bg-mist" />}>
+            <AccountButton />
+          </Suspense>
         </nav>
       </Container>
     </header>

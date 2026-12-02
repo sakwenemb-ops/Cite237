@@ -20,7 +20,10 @@ Cite237 is a verified house and apartment listing platform for Cameroon, launchi
 - ✅ Foundation tooling: Next.js 16, TypeScript strict, Tailwind, Drizzle + PostgreSQL 16, Vitest, Playwright.
 - ✅ Monetization backend: schema, payment adapters (mock/CamPay/Notch Pay/Fapshi), idempotent webhooks, reconciliation cron, contact gating, unlocks, quotas, featured search, analytics, anti-bypass guard. 87 tests pass.
 - ✅ Phase 1: FR/EN (next-intl, `/` + `/en`), design tokens and UI primitives, header/footer, home page (search by neighbourhood, featured carousel, latest), pricing page from DB, 404, PWA manifest, `/api/health`, demo seed (`pnpm db:seed:demo`), GitHub Actions CI, 13 E2E tests.
-- ⏭ **Next: Phase 2: phone OTP login** (`createSession()` already exists in `src/server/dal/session.ts`), onboarding (choose tenant/landlord/agent), account menu in header.
+- ✅ Redesign: "Yaoundé street" identity (DECISIONS 015).
+- ✅ Phase 2: phone + SMS-code login (`/connexion`), onboarding (`/bienvenue`, name + tenant/landlord/agent), account page (`/compte`), header account button, logout. Rules in DECISIONS 016. Dev: codes are in the dev-server log or `GET /api/dev/last-sms?to=6XXXXXXXX`.
+- ⏭ **Next: Phase 3:** listing detail page with the contact paywall + Mobile Money checkout UI (backend already done), then the landlord listing wizard with photo upload.
+- Before launch: pick an SMS provider (implement `MessagingProvider`).
 - Then: paywall and checkout UI, the landlord listing wizard with media upload, verification flow, search UI, admin.
 - Open business items: choose and sandbox-test one payment aggregator; grant plan-included boost days automatically; OCR worker and photo watermarking; legal review of terms, refunds and VAT.
 
@@ -34,6 +37,7 @@ Cite237 is a verified house and apartment listing platform for Cameroon, launchi
 - **Look:** "Yaoundé street" identity: forest green + taxi yellow, `font-sign` (Archivo, self-hosted) for headings and prices only, system fonts for body (DECISIONS 015). **Language:** French by default.
 - **Local servers:** stop with `pkill -f next-server` (stopping `pnpm start` leaves the server running and Playwright will reuse a stale one).
 - Errors: throw `AppError(code, message)`; route handlers use `toErrorResponse()`.
+- **Cache Components:** any component reading the session or DB must sit in `<Suspense>` and call `await connection()` first; GET route handlers that must run per request also call `connection()`. Server Actions can't use `next/root-params`/`getLocale()`, so post `locale` from the form. Call `refresh()` in actions that change what the header shows.
 
 ## Commands
 ```bash

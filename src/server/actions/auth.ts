@@ -1,0 +1,129 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { hasLocale } from "next-intl";
+import { routing } from "@/i18n/routing";
+import { getPathname } from "@/i18n/navigation";
+import { clearSessionCookie, getSessionUser, readSessionToken, setSessionCookie } from "@/server/dal/session";
+import { safeNextPath } from "@/server/domain/otp";
+import { AppError } from "@/server/errors";
+import { completeOnboarding, ONBOARDING_ROLES, requestOtp, verifyOtp, type OnboardingRole } from "@/server/services/auth";
+import { deleteSession } from "@/server/services/sessions";
+
+export type AuthError = { key: string; values?: Record<string, number> };
+
+export type LoginState = {
+  step: "phone" | "code";
+  phone?: string;
+  /** Epoch ms when "Resend" becomes available. */
+  resendAt?: number;
+  error?: AuthError;
+};
+
+/**
+ * Server Actions can't read root params, so each form posts its locale.
+ * Anything unexpected falls back to French.
+ */
+function formLocale(form: FormData): "fr" | "en" {
+  const l = String(form.get("locale") ?? "");
+  return hasLocale(routing.locales, l) ? l : routing.defaultLocale;
+}
+
+async function clientIp(): Promise<string> {
+  const h = await headers();
+  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+}
+
+function toAuthError(err: unknown): AuthError {
+  if (err instanceof AppError) {
+    const retry = Number(err.details?.retryAfterSeconds ?? 0);
+    switch (err.message) {
+      case "cooldown":
+        return { key: "cooldown", values: { seconds: retry } };
+      case "phone_limit":
+        return { key: "phone_limit", values: { minutes: Math.ceil(retry / 60) } };
+      case "wrong_code":
+        return { key: "wrong_code", values: { attemptsLeft: Number(err.details?.attemptsLeft ?? 0) } };
+      case "invalid_phone":
+      case "invalid_code":
+      case "too_many_attempts":
+      case "expired_or_missing":
+      case "ip_limit":
+      case "sms_failed":
+      case "suspended":
+        return { key: err.message };
+    }
+  }
+  console.error("[cite237] auth error", err);
+  return { key: "generic" };
+}
+
+/** One action, three intents: send a code, resend it, verify it. */
+export async function loginAction(prev: LoginState, form: FormData): Promise<LoginState> {
+  const intent = String(form.get("intent") ?? "send");
+  const locale = formLocale(form);
+
+  if (intent === "send" || intent === "resend") {
+    const phone = String(form.get("phone") ?? prev.phone ?? "");
+    try {
+      const r = await requestOtp({ phone, ip: await clientIp(), locale });
+      return { step: "code", phone: r.phone, resendAt: Date.now() + r.resendInSeconds * 1000 };
+    } catch (err) {
+      const error = toAuthError(err);
+      if (intent === "resend") return { ...prev, error };
+      // A cooldown on first send means a code was already sent: go to the code step.
+      if (error.key === "cooldown" && prev.phone) return { ...prev, step: "code", error };
+      return { step: "phone", phone, error };
+    }
+  }
+
+  if (intent === "change") return { step: "phone" };
+
+  // verify
+  const phone = prev.phone ?? String(form.get("phone") ?? "");
+  const code = String(form.get("code") ?? "");
+  let destination: string;
+  try {
+    const r = await verifyOtp({ phone, code });
+    await setSessionCookie(r.token, r.expiresAt);
+    const next = safeNextPath(String(form.get("next") ?? ""));
+    destination = r.needsOnboarding
+      ? getPathname({ href: { pathname: "/bienvenue", query: next ? { next } : {} }, locale })
+      : (next ?? getPathname({ href: "/compte", locale }));
+  } catch (err) {
+    return { ...prev, step: "code", phone, error: toAuthError(err) };
+  }
+  refresh(); // header must show the signed-in state
+  redirect(destination);
+}
+
+export type OnboardingState = { error?: AuthError; fullName?: string; role?: string };
+
+export async function onboardingAction(_prev: OnboardingState, form: FormData): Promise<OnboardingState> {
+  const locale = formLocale(form);
+  const user = await getSessionUser();
+  if (!user) redirect(getPathname({ href: "/connexion", locale }));
+
+  const fullName = String(form.get("fullName") ?? "");
+  const role = String(form.get("role") ?? "");
+  if (!ONBOARDING_ROLES.includes(role as OnboardingRole)) return { fullName, role, error: { key: "invalid_role" } };
+  try {
+    await completeOnboarding(user.id, { fullName, role: role as OnboardingRole });
+  } catch (err) {
+    if (err instanceof AppError && err.message === "invalid_name") return { fullName, role, error: { key: "invalid_name" } };
+    return { fullName, role, error: { key: "generic" } };
+  }
+  const next = safeNextPath(String(form.get("next") ?? ""));
+  refresh();
+  redirect(next ?? getPathname({ href: role === "tenant" ? "/" : "/tarifs", locale }));
+}
+
+export async function logoutAction(form: FormData): Promise<void> {
+  const locale = formLocale(form);
+  await deleteSession(await readSessionToken());
+  await clearSessionCookie();
+  refresh();
+  redirect(getPathname({ href: "/", locale }));
+}

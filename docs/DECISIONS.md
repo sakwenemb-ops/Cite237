@@ -51,3 +51,12 @@ next-intl with `localePrefix: "as-needed"` and localised paths (`/tarifs` ↔ `/
 - Headings, prices and the logo use **Archivo** (self-hosted via `@fontsource-variable/archivo`, width axis, ~90 KB once and cached), set wide and heavy like hand-painted "À LOUER" signs (`font-sign` utility). Body text stays on system fonts, so text shows instantly and costs nothing.
 - Hero: neighbourhood chips with live listing counts instead of a dropdown, since people search by quartier and tap on phones.
 - Until photos exist, listing cards show the property type in large signage type.
+
+## 016 — Login by phone number + SMS code (no passwords)
+- 6-digit codes, valid 10 minutes, single use, locked after 5 wrong tries; only the newest code works. Codes are stored as HMAC(OTP_SECRET, phone:code).
+- Anti-abuse (SMS costs money): Cameroonian mobile numbers only; 60 s resend cooldown; at most 5 SMS per number and 20 per IP per hour; per-number lock so parallel taps send one SMS. The same response is given whether or not an account exists.
+- Account created on first successful code; onboarding asks for a name and a role (tenant / landlord / agent). Staff roles can't be self-assigned, and the role can't be changed through onboarding afterwards.
+- Sessions: random 32-byte token in an httpOnly, SameSite=Lax cookie (Secure in production), 30 days, stored as SHA-256.
+- **Deployment requirement:** run behind a proxy that overwrites `X-Forwarded-For`; otherwise the per-IP limit can be bypassed.
+- SMS provider: mock only (`SMS_PROVIDER=mock`). Production refuses the mock unless `ALLOW_MOCK_SMS=true`, which must only be used for tests. A real provider is needed before launch.
+- Server Actions can't read `next/root-params`, so forms post their `locale` (validated against the allowed list).

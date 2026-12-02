@@ -1,10 +1,11 @@
 import { asc, eq } from "drizzle-orm";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { db } from "@/server/db";
 import { products } from "@/server/db/schema";
 
 /** GET /api/products — the public price list (boosts, passes, plans). */
 export async function GET() {
+  await connection(); // prices change in the DB: always read fresh
   const rows = await db
     .select({
       code: products.code,

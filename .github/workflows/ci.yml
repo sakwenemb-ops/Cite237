@@ -28,6 +28,7 @@ jobs:
       DATABASE_URL: postgresql://rentals:rentals_dev@localhost:5432/rentals_dev
       TEST_DATABASE_URL: postgresql://rentals:rentals_dev@localhost:5432/rentals_test
       PAYMENT_PROVIDER: mock
+      OTP_SECRET: ci-only-otp-secret-0123456789abcdef
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4

@@ -9,5 +9,12 @@ export default defineConfig({
     locale: "fr-FR",
     launchOptions: process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},
   },
-  webServer: { command: "pnpm build && pnpm start", url: "http://localhost:3000", reuseExistingServer: true, timeout: 180_000 },
+  webServer: {
+    command: "pnpm build && pnpm start",
+    url: "http://localhost:3000",
+    reuseExistingServer: true,
+    timeout: 180_000,
+    // Production build with test-only settings: mock SMS allowed, fixed OTP secret.
+    env: { OTP_SECRET: "e2e-only-otp-secret-0123456789abcdef", ALLOW_MOCK_SMS: "true" },
+  },
 });

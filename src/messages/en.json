@@ -8,7 +8,9 @@
     "pricing": "Pricing",
     "publish": "List a property",
     "language": "Language",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "login": "Log in",
+    "account": "My account"
   },
   "Home": {
     "heroTitle": "Your next home in Yaoundé.",
@@ -79,5 +81,79 @@
     "title": "Page not found",
     "text": "This page doesn't exist or has moved.",
     "back": "Back to home"
+  },
+  "Auth": {
+    "loginTitle": "Log in",
+    "loginSubtitle": "Enter your MTN or Orange number. We'll text you a code. No password.",
+    "phoneLabel": "Phone number",
+    "phoneHint": "Example: 6 77 12 34 56",
+    "sendCode": "Get the code",
+    "sending": "Sending…",
+    "codeTitle": "Enter the code you received",
+    "codeSentTo": "Code sent by SMS to {phone}.",
+    "codeLabel": "6-digit code",
+    "verify": "Log in",
+    "verifying": "Checking…",
+    "resend": "Resend the code",
+    "resendIn": "Resend in {seconds} s",
+    "changeNumber": "Use another number",
+    "terms": "By continuing you accept Cite237's terms of use.",
+    "errors": {
+      "invalid_phone": "That's not a valid Cameroonian mobile number (9 digits starting with 6).",
+      "invalid_code": "The code has 6 digits.",
+      "wrong_code": "Wrong code. {attemptsLeft, plural, one {# try left.} other {# tries left.}}",
+      "too_many_attempts": "Too many tries. Ask for a new code.",
+      "expired_or_missing": "This code has expired or was already used. Ask for a new code.",
+      "cooldown": "Wait {seconds} s before asking for another code.",
+      "phone_limit": "Too many codes requested for this number. Try again in {minutes} min.",
+      "ip_limit": "Too many requests from this network. Try again later.",
+      "sms_failed": "The SMS couldn't be sent. Try again in a moment.",
+      "suspended": "This account is suspended. Contact support.",
+      "generic": "Something went wrong. Try again."
+    },
+    "welcomeTitle": "Welcome to Cite237",
+    "welcomeSubtitle": "Two details and you're in.",
+    "nameLabel": "Your name",
+    "namePlaceholder": "First and last name",
+    "roleLabel": "You are…",
+    "roles": {
+      "tenant": {
+        "title": "Looking for a home",
+        "text": "Browse listings and contact owners."
+      },
+      "landlord": {
+        "title": "A landlord",
+        "text": "List my properties, 2 free listings."
+      },
+      "agent": {
+        "title": "An estate agent",
+        "text": "Manage many properties, Verified Agent badge."
+      }
+    },
+    "roleFinal": "You won't be able to change this yourself later.",
+    "finish": "Finish",
+    "invalid_name": "Enter your name (2 to 80 characters).",
+    "invalid_role": "Pick an option.",
+    "accountTitle": "My account",
+    "hello": "Hello {name}",
+    "phone": "Phone",
+    "accountType": "Account type",
+    "roleNames": {
+      "tenant": "House hunter",
+      "landlord": "Landlord",
+      "agent": "Estate agent",
+      "verifier": "Verifier",
+      "admin": "Administrator"
+    },
+    "contacts": "Contacts",
+    "credits": "{count, plural, =0 {No contacts available} one {# contact available} other {# contacts available}}",
+    "passUntil": "Hunter Pass active until {date}",
+    "noPass": "No active Pass",
+    "plan": "Plan",
+    "planUntil": "{name}, until {date}",
+    "freePlan": "Free: 2 active listings",
+    "seePricing": "See offers",
+    "logout": "Log out",
+    "loading": "Loading…"
   }
 }

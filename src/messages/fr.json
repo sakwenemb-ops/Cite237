@@ -8,7 +8,9 @@
     "pricing": "Tarifs",
     "publish": "Publier une annonce",
     "language": "Langue",
-    "skip": "Aller au contenu"
+    "skip": "Aller au contenu",
+    "login": "Se connecter",
+    "account": "Mon compte"
   },
   "Home": {
     "heroTitle": "Votre prochain chez‑vous à Yaoundé.",
@@ -79,5 +81,79 @@
     "title": "Page introuvable",
     "text": "Cette page n'existe pas ou a été déplacée.",
     "back": "Retour à l'accueil"
+  },
+  "Auth": {
+    "loginTitle": "Connexion",
+    "loginSubtitle": "Entrez votre numéro MTN ou Orange. Nous vous envoyons un code par SMS. Pas de mot de passe.",
+    "phoneLabel": "Numéro de téléphone",
+    "phoneHint": "Exemple : 6 77 12 34 56",
+    "sendCode": "Recevoir le code",
+    "sending": "Envoi…",
+    "codeTitle": "Entrez le code reçu",
+    "codeSentTo": "Code envoyé par SMS au {phone}.",
+    "codeLabel": "Code à 6 chiffres",
+    "verify": "Se connecter",
+    "verifying": "Vérification…",
+    "resend": "Renvoyer le code",
+    "resendIn": "Renvoyer dans {seconds} s",
+    "changeNumber": "Changer de numéro",
+    "terms": "En continuant, vous acceptez les conditions d'utilisation de Cite237.",
+    "errors": {
+      "invalid_phone": "Ce numéro n'est pas un numéro mobile camerounais valide (9 chiffres commençant par 6).",
+      "invalid_code": "Le code doit contenir 6 chiffres.",
+      "wrong_code": "Code incorrect. {attemptsLeft, plural, one {Encore # essai.} other {Encore # essais.}}",
+      "too_many_attempts": "Trop d'essais. Demandez un nouveau code.",
+      "expired_or_missing": "Ce code a expiré ou a déjà été utilisé. Demandez un nouveau code.",
+      "cooldown": "Patientez {seconds} s avant de redemander un code.",
+      "phone_limit": "Trop de codes demandés pour ce numéro. Réessayez dans {minutes} min.",
+      "ip_limit": "Trop de demandes depuis ce réseau. Réessayez plus tard.",
+      "sms_failed": "L'envoi du SMS a échoué. Réessayez dans un instant.",
+      "suspended": "Ce compte est suspendu. Contactez le support.",
+      "generic": "Une erreur est survenue. Réessayez."
+    },
+    "welcomeTitle": "Bienvenue sur Cite237",
+    "welcomeSubtitle": "Deux informations et c'est parti.",
+    "nameLabel": "Votre nom",
+    "namePlaceholder": "Prénom et nom",
+    "roleLabel": "Vous êtes…",
+    "roles": {
+      "tenant": {
+        "title": "Je cherche un logement",
+        "text": "Parcourir les annonces et contacter les propriétaires."
+      },
+      "landlord": {
+        "title": "Je suis propriétaire",
+        "text": "Publier mes logements, 2 annonces gratuites."
+      },
+      "agent": {
+        "title": "Je suis agent immobilier",
+        "text": "Gérer plusieurs biens, badge Agent vérifié."
+      }
+    },
+    "roleFinal": "Ce choix ne pourra pas être modifié vous-même ensuite.",
+    "finish": "Terminer",
+    "invalid_name": "Entrez votre nom (2 à 80 caractères).",
+    "invalid_role": "Choisissez une option.",
+    "accountTitle": "Mon compte",
+    "hello": "Bonjour {name}",
+    "phone": "Téléphone",
+    "accountType": "Type de compte",
+    "roleNames": {
+      "tenant": "Chercheur de logement",
+      "landlord": "Propriétaire",
+      "agent": "Agent immobilier",
+      "verifier": "Vérificateur",
+      "admin": "Administrateur"
+    },
+    "contacts": "Contacts",
+    "credits": "{count, plural, =0 {Aucun contact disponible} one {# contact disponible} other {# contacts disponibles}}",
+    "passUntil": "Pass Chercheur actif jusqu'au {date}",
+    "noPass": "Aucun Pass actif",
+    "plan": "Forfait",
+    "planUntil": "{name}, jusqu'au {date}",
+    "freePlan": "Gratuit : 2 annonces actives",
+    "seePricing": "Voir les offres",
+    "logout": "Se déconnecter",
+    "loading": "Chargement…"
   }
 }

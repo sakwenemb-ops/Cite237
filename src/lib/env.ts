@@ -23,6 +23,10 @@ const schema = z.object({
   FAPSHI_WEBHOOK_TOKEN: z.string().optional(),
 
   MOCK_WEBHOOK_SECRET: z.string().default("mock-webhook-secret"),
+
+  /** HMAC key for login codes and IP hashes. Required (≥32 chars) in production. */
+  OTP_SECRET: z.string().min(16).default("dev-only-otp-secret-change-me"),
+  SMS_PROVIDER: z.enum(["mock"]).default("mock"),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -31,7 +35,13 @@ let cached: Env | null = null;
 
 /** Validated environment. Throws at first use if a required variable is missing. */
 export function env(): Env {
-  if (!cached) cached = schema.parse(process.env);
+  if (!cached) {
+    const parsed = schema.parse(process.env);
+    if (parsed.NODE_ENV === "production" && (!process.env.OTP_SECRET || parsed.OTP_SECRET.length < 32)) {
+      throw new Error("OTP_SECRET must be set (≥32 characters) in production");
+    }
+    cached = parsed;
+  }
   return cached;
 }
 
