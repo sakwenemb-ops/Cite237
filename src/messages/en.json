@@ -1,0 +1,65 @@
+{
+  "Meta": {
+    "title": "Cite237 — Verified homes in Cameroon",
+    "description": "Find houses, studios and apartments to rent in Yaoundé and Douala. Verified listings, direct contact with owners, no visit fees."
+  },
+  "Nav": {
+    "home": "Home",
+    "pricing": "Pricing",
+    "publish": "List a property",
+    "language": "Language",
+    "skip": "Skip to content"
+  },
+  "Home": {
+    "heroTitle": "Find your home in Yaoundé, without the scams.",
+    "heroSubtitle": "Verified listings, real owners, and zero visit fees.",
+    "searchLabel": "Neighbourhood",
+    "searchPlaceholder": "Bastos, Odza, Biyem-Assi…",
+    "searchButton": "Search",
+    "featuredTitle": "Featured",
+    "latestTitle": "Latest listings",
+    "emptyListings": "The first listings are coming soon. Own a property? List it for free.",
+    "loading": "Loading listings…",
+    "howTitle": "How it works",
+    "how1Title": "Browse for free",
+    "how1Text": "Photos, prices, neighbourhood: everything is open to all.",
+    "how2Title": "Contact the owner",
+    "how2Text": "Unlock the number from 300 FCFA or get a Hunter Pass.",
+    "how3Title": "Visit with confidence",
+    "how3Text": "Moderated listings and verified agents. Report any abuse.",
+    "ownerTitle": "Are you a landlord or agent?",
+    "ownerText": "List 2 properties for free. Feature them from 1,000 FCFA.",
+    "ownerCta": "See pricing"
+  },
+  "Listing": {
+    "perMonth": "/ month",
+    "featured": "Featured",
+    "verifiedAgent": "Verified agent"
+  },
+  "Pricing": {
+    "title": "Launch prices for everyone",
+    "subtitle": "Pay with MTN Mobile Money or Orange Money. No automatic renewals.",
+    "tenants": "For house hunters",
+    "boosts": "Feature a listing",
+    "plans": "Plans for landlords and agents",
+    "free": "Free: browse every listing and publish 2 listings.",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "contacts": "{count, plural, one {# contact} other {# contacts}}",
+    "unlimitedListings": "Unlimited listings",
+    "maxListings": "Up to {count} listings",
+    "verifiedBadge": "Verified Agent badge",
+    "analytics": "Listing analytics",
+    "prioritySupport": "Priority support",
+    "loading": "Loading prices…",
+    "launchOffer": "Launch offer"
+  },
+  "Footer": {
+    "tagline": "Trust first, for renting in Cameroon.",
+    "rights": "All rights reserved."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "text": "This page doesn't exist or has moved.",
+    "back": "Back to home"
+  }
+}

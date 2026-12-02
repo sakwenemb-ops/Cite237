@@ -5,6 +5,8 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3000",
     ...devices["Pixel 7"],
+    // Most users in Yaoundé browse in French; English phones are auto-routed to /en (tested separately).
+    locale: "fr-FR",
     launchOptions: process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},
   },
   webServer: { command: "pnpm build && pnpm start", url: "http://localhost:3000", reuseExistingServer: true, timeout: 180_000 },

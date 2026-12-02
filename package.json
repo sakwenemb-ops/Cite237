@@ -14,7 +14,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
-    "db:seed": "tsx --tsconfig tsconfig.json scripts/seed.mts"
+    "db:seed": "tsx --tsconfig tsconfig.json scripts/seed.mts",
+    "db:seed:demo": "tsx --tsconfig tsconfig.json scripts/seed-demo.mts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

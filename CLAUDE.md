@@ -19,7 +19,8 @@ Cite237 is a verified house and apartment listing platform for Cameroon, launchi
 - ✅ Phase 0: plan approved (launch city Yaoundé).
 - ✅ Foundation tooling: Next.js 16, TypeScript strict, Tailwind, Drizzle + PostgreSQL 16, Vitest, Playwright.
 - ✅ Monetization backend: schema, payment adapters (mock/CamPay/Notch Pay/Fapshi), idempotent webhooks, reconciliation cron, contact gating, unlocks, quotas, featured search, analytics, anti-bypass guard. 87 tests pass.
-- ⏭ **Next: Phase 1 remainder + Phase 2.** That means i18n FR/EN with next-intl, the design system and layout, CI on GitHub Actions, and **phone OTP login** (`createSession()` already exists in `src/server/dal/session.ts`).
+- ✅ Phase 1: FR/EN (next-intl, `/` + `/en`), design tokens and UI primitives, header/footer, home page (search by neighbourhood, featured carousel, latest), pricing page from DB, 404, PWA manifest, `/api/health`, demo seed (`pnpm db:seed:demo`), GitHub Actions CI, 13 E2E tests.
+- ⏭ **Next: Phase 2: phone OTP login** (`createSession()` already exists in `src/server/dal/session.ts`), onboarding (choose tenant/landlord/agent), account menu in header.
 - Then: paywall and checkout UI, the landlord listing wizard with media upload, verification flow, search UI, admin.
 - Open business items: choose and sandbox-test one payment aggregator; grant plan-included boost days automatically; OCR worker and photo watermarking; legal review of terms, refunds and VAT.
 

@@ -36,3 +36,12 @@ Badge = agent role + approved KYC + active plan with `verifiedBadge`. Expires au
 
 ## 011 — Listing contact number must be the publisher's own verified number
 Prevents routing tenants to unverified third-party lines and makes OTP verification the anchor of trust.
+
+## 012 — Own lightweight UI primitives (no shadcn/ui for now)
+Button, Card, Badge, Container and inline SVG icons in `src/components/ui`. They are smaller and have no extra dependencies or icon fonts, which suits low-bandwidth users. shadcn components can be added later if complex widgets (dialogs, sheets) need them.
+
+## 013 — Languages: French at "/", English at "/en", browser language detected
+next-intl with `localePrefix: "as-needed"` and localised paths (`/tarifs` ↔ `/en/pricing`). A phone set to English is sent to `/en` automatically; the FR/EN switch is always visible and remembered in a cookie.
+
+## 014 — Cache Components: static shell + streamed data
+`cacheComponents` is on. Pages render a static shell (header, hero, explanations) instantly. Database sections are async components inside `<Suspense>` that call `connection()` first. Builds don't need a database, and slow connections see content sooner.

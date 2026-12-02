@@ -1,0 +1,65 @@
+{
+  "Meta": {
+    "title": "Cite237 — Logements vérifiés au Cameroun",
+    "description": "Trouvez maisons, studios et appartements à louer à Yaoundé et Douala. Annonces vérifiées, contact direct avec les propriétaires, sans frais de visite."
+  },
+  "Nav": {
+    "home": "Accueil",
+    "pricing": "Tarifs",
+    "publish": "Publier une annonce",
+    "language": "Langue",
+    "skip": "Aller au contenu"
+  },
+  "Home": {
+    "heroTitle": "Trouvez votre logement à Yaoundé, sans arnaque.",
+    "heroSubtitle": "Des annonces vérifiées, les vrais propriétaires, et zéro frais de visite.",
+    "searchLabel": "Quartier",
+    "searchPlaceholder": "Bastos, Odza, Biyem-Assi…",
+    "searchButton": "Rechercher",
+    "featuredTitle": "À la une",
+    "latestTitle": "Dernières annonces",
+    "emptyListings": "Les premières annonces arrivent bientôt. Propriétaire ? Publiez gratuitement.",
+    "loading": "Chargement des annonces…",
+    "howTitle": "Comment ça marche",
+    "how1Title": "Parcourez gratuitement",
+    "how1Text": "Photos, prix, quartier : toutes les infos sont libres d'accès.",
+    "how2Title": "Contactez le propriétaire",
+    "how2Text": "Débloquez le numéro dès 300 FCFA ou prenez un Pass Chercheur.",
+    "how3Title": "Visitez en confiance",
+    "how3Text": "Annonces modérées et agents vérifiés. Signalez tout abus.",
+    "ownerTitle": "Vous êtes propriétaire ou agent ?",
+    "ownerText": "Publiez 2 annonces gratuitement. Mettez-les en avant dès 1 000 FCFA.",
+    "ownerCta": "Voir les tarifs"
+  },
+  "Listing": {
+    "perMonth": "/ mois",
+    "featured": "À la une",
+    "verifiedAgent": "Agent vérifié"
+  },
+  "Pricing": {
+    "title": "Des prix de lancement pour tous",
+    "subtitle": "Paiement par MTN Mobile Money ou Orange Money. Aucun abonnement automatique.",
+    "tenants": "Pour les chercheurs de logement",
+    "boosts": "Mettre une annonce à la une",
+    "plans": "Forfaits propriétaires et agents",
+    "free": "Gratuit : parcourir toutes les annonces et publier 2 annonces.",
+    "days": "{count, plural, one {# jour} other {# jours}}",
+    "contacts": "{count, plural, one {# contact} other {# contacts}}",
+    "unlimitedListings": "Annonces illimitées",
+    "maxListings": "Jusqu'à {count} annonces",
+    "verifiedBadge": "Badge Agent vérifié",
+    "analytics": "Statistiques des annonces",
+    "prioritySupport": "Support prioritaire",
+    "loading": "Chargement des tarifs…",
+    "launchOffer": "Offre de lancement"
+  },
+  "Footer": {
+    "tagline": "La confiance d'abord, pour louer au Cameroun.",
+    "rights": "Tous droits réservés."
+  },
+  "NotFound": {
+    "title": "Page introuvable",
+    "text": "Cette page n'existe pas ou a été déplacée.",
+    "back": "Retour à l'accueil"
+  }
+}

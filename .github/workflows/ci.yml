@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: rentals
+          POSTGRES_PASSWORD: rentals_dev
+          POSTGRES_DB: rentals_dev
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rentals"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://rentals:rentals_dev@localhost:5432/rentals_dev
+      TEST_DATABASE_URL: postgresql://rentals:rentals_dev@localhost:5432/rentals_test
+      PAYMENT_PROVIDER: mock
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Create test database
+        run: PGPASSWORD=rentals_dev psql -h localhost -U rentals -d rentals_dev -c "CREATE DATABASE rentals_test"
+      - name: Migrate and seed
+        run: pnpm db:migrate && pnpm db:seed:demo
+      - name: Typecheck, lint, unit + integration tests, build
+        run: pnpm check
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: End-to-end tests (phone viewport)
+        run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
