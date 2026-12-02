@@ -50,7 +50,7 @@ test("request → assign → on-site visit with GPS and photos → approval → 
   });
   const v = await vCtx.newPage();
   await loginExisting(v, verifierPhone);
-  await v.getByRole("link", { name: "Mes visites" }).click();
+  await v.getByRole("link", { name: "Visites de vérification" }).click();
   await v.getByRole("link", { name: new RegExp(title) }).click();
   await v.waitForURL(/\/verifications\/[0-9a-f-]{36}$/);
   await expect(v.getByText(/Adresse : Etoudi — Près du palais, portail vert/)).toBeVisible();
@@ -63,7 +63,7 @@ test("request → assign → on-site visit with GPS and photos → approval → 
     { name: "salon.jpg", mimeType: "image/jpeg", buffer: await jpeg("#a86") },
   ]);
   await expect(v.getByRole("region", { name: /Photos de la visite/ }).locator("img")).toHaveCount(2);
-  for (const fs of await v.locator("fieldset").all()) await fs.getByText("Oui", { exact: true }).click();
+  for (const fs of await v.locator("fieldset").filter({ hasText: "Oui" }).all()) await fs.getByText("Oui", { exact: true }).click();
   await v.getByLabel("Remarques").fill("Propriétaire présent, CNI vérifiée, logement conforme.");
   await v.getByRole("button", { name: "Envoyer le rapport" }).click();
   await expect(v.getByText("Rapport envoyé. Merci !")).toBeVisible();

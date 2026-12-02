@@ -26,9 +26,10 @@ Cite237 is a verified house and apartment listing platform for Cameroon, launchi
 - ✅ Phase 3b: "Mes annonces" dashboard, new-listing form, manage page (photos, text, status, boosts), photo pipeline (client shrink → server decode/resize/WebP/strip GPS), media serving rules, photos on cards + gallery (DECISIONS 018).
 - ✅ Phase 4: verification. Owner request → admin assigns (`/admin/verifications`) → verifier visit (`/verifications/[taskId]`: GPS, evidence photos, 6-point checklist) → admin approves → "Vérifiée" badge for 90 days (DECISIONS 019). Staff: `pnpm staff add|remove|list`.
 - ✅ Phase 5: search page `/recherche` (filters in the URL, plain GET form, price sorts ignore boosts) and admin dashboard `/admin` (to-do, money, held listings, flagged photos, users with suspend, payments with re-check) (DECISIONS 020).
-- ⏭ **Next: Phase 6** (docs/PLAN.md §9): viewings & notifications (booking a visit, reminders, SMS/WhatsApp templates).
+- ✅ Phase 6: visits. Owner offers times (manage page) → house hunter books on the listing page (needs the contact unlocked) → owner confirms → WhatsApp confirmation + reminders 24 h / 2 h before, SMS fallback, outbox with retries. `/mes-visites`, channel choice on `/compte`. Cron `GET /api/cron/notifications` every 5 min. WhatsApp templates to submit: `docs/WHATSAPP_TEMPLATES.md` (DECISIONS 021).
+- ⏭ **Next: Phase 7** (docs/PLAN.md §9): protected payments & disputes — check DECISIONS first (aggregator must be chosen before this phase, 007).
 - Not yet built from earlier phases: agent KYC upload/review (Verified Agent badge needs `kyc_status=approved`), map on search, PWA offline caching, admin settings/ledger screens (Phase 8 remainder).
-- Before launch: SMS provider, payment aggregator, S3/R2 storage, OCR provider.
+- Before launch: SMS provider, payment aggregator, S3/R2 storage, OCR provider, WhatsApp Business account + 7 approved templates.
 - Open business items: choose and sandbox-test one payment aggregator; grant plan-included boost days automatically; OCR worker and photo watermarking; legal review of terms, refunds and VAT.
 
 ## Stack and conventions
@@ -52,7 +53,7 @@ pnpm dev                          # http://localhost:3000 (PAYMENT_PROVIDER=mock
 pnpm check                        # typecheck → lint → tests → build  (MUST pass before every commit)
 pnpm test:e2e                     # Playwright (CHROME_PATH=/usr/bin/google-chrome if browsers can't download)
 ```
-Dev helper: `POST /api/dev/mock-payments/{reference}` with `{"outcome":"successful"}` simulates approving a Mobile Money prompt.
+Dev helpers: `GET /api/dev/last-sms?to=6XXXXXXXX&channel=whatsapp|sms` shows the last message the mock sent; `POST /api/dev/mock-payments/{reference}` with `{"outcome":"successful"}` simulates approving a Mobile Money prompt.
 
 ## Working rules
 1. Work phase by phase. At the end of each phase, run `pnpm check` and the relevant E2E tests, show the results, then commit and push to `main` on `sakwenemb-ops/Cite237`.

@@ -60,6 +60,8 @@ export const DEFAULT_SETTINGS = {
   /** Pending payments are re-checked with the provider for this long, then marked expired. */
   reconcileWindowHours: 24,
   bypassStrikesBeforeReview: 3,
+  /** Booking a visit counts as contacting the owner: it needs the contact unlocked (pass or credit). */
+  viewingRequiresUnlock: true,
 } as const;
 
 export type SettingKey = keyof typeof DEFAULT_SETTINGS;

@@ -15,7 +15,7 @@ export async function readCode(page: Page, phone: string): Promise<string> {
   let code: string | null = null;
   await expect
     .poll(async () => {
-      code = (await (await page.request.get(`/api/dev/last-sms?to=${phone}`)).json()).code;
+      code = (await (await page.request.get(`/api/dev/last-sms?to=${phone}&channel=sms`)).json()).code;
       return code;
     }, { timeout: 5000 })
     .toMatch(/^\d{6}$/);

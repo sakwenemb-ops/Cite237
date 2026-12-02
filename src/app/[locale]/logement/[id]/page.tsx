@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { BookVisitBox } from "@/components/visits/book-visit-box";
 import { UnlockButton } from "@/components/commerce/unlock-button";
 import { buttonClasses } from "@/components/ui/button";
 import { PinIcon, ShieldIcon } from "@/components/ui/icons";
@@ -121,6 +122,7 @@ async function ListingView({ params }: { params: PageProps<"/[locale]/logement/[
 
         <aside className="lg:sticky lg:top-24">
           <ContactBox listing={listing} viewerId={viewer?.id ?? null} locale={locale} />
+          <BookVisitBox listing={listing} viewerId={viewer?.id ?? null} locale={locale} />
         </aside>
       </div>
     </Container>

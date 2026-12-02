@@ -59,6 +59,9 @@ export const verificationStatus = pgEnum("verification_status", [
   "rejected",
   "cancelled",
 ]);
+export const viewingStatus = pgEnum("viewing_status", ["requested", "confirmed", "declined", "cancelled", "completed", "no_show"]);
+export const notifyChannel = pgEnum("notify_channel", ["whatsapp", "sms"]);
+export const notificationStatus = pgEnum("notification_status", ["queued", "sent", "failed"]);
 export const listingEventType = pgEnum("listing_event_type", [
   "view",
   "contact_unlock",
@@ -81,6 +84,8 @@ export const users = pgTable("users", {
   kycStatus: kycStatus("kyc_status").notNull().default("not_submitted"),
   status: userStatus("status").notNull().default("active"),
   bypassStrikes: integer("bypass_strikes").notNull().default(0),
+  /** Where confirmations and reminders go. WhatsApp first; SMS is the fallback either way. */
+  notifyChannel: notifyChannel("notify_channel").notNull().default("whatsapp"),
   /** Set when the user has chosen a role and given a name. */
   onboardedAt: ts("onboarded_at"),
   lastLoginAt: ts("last_login_at"),
@@ -263,6 +268,80 @@ export const verificationPhotos = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("verification_photos_task_idx").on(t.taskId)],
+);
+
+/* ───────────────────────── Visits ───────────────────────── */
+
+/** A time window the owner offers for visits. Several house hunters can book the same slot (capacity). */
+export const availabilitySlots = pgTable(
+  "availability_slots",
+  {
+    id: id(),
+    listingId: uuid("listing_id").notNull().references(() => listings.id, { onDelete: "cascade" }),
+    startsAt: ts("starts_at").notNull(),
+    endsAt: ts("ends_at").notNull(),
+    capacity: integer("capacity").notNull().default(3),
+    cancelledAt: ts("cancelled_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("availability_slots_listing_idx").on(t.listingId, t.startsAt),
+    check("availability_slots_order", sql`${t.endsAt} > ${t.startsAt}`),
+    check("availability_slots_capacity", sql`${t.capacity} between 1 and 20`),
+  ],
+);
+
+export const viewings = pgTable(
+  "viewings",
+  {
+    id: id(),
+    listingId: uuid("listing_id").notNull().references(() => listings.id, { onDelete: "cascade" }),
+    slotId: uuid("slot_id").notNull().references(() => availabilitySlots.id, { onDelete: "cascade" }),
+    tenantId: uuid("tenant_id").notNull().references(() => users.id),
+    status: viewingStatus("status").notNull().default("requested"),
+    tenantNote: text("tenant_note"),
+    /** Who ended it and why (shown to the other side). */
+    closedBy: uuid("closed_by").references(() => users.id),
+    closeReason: text("close_reason"),
+    confirmedAt: ts("confirmed_at"),
+    closedAt: ts("closed_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("viewings_slot_idx").on(t.slotId),
+    index("viewings_tenant_idx").on(t.tenantId, t.createdAt),
+    // One open booking per person per listing.
+    uniqueIndex("viewings_one_open_uq").on(t.listingId, t.tenantId).where(sql`status in ('requested', 'confirmed')`),
+  ],
+);
+
+/**
+ * Outbox: every message is written here first (in the same transaction as the change that caused it),
+ * then sent. Unsent ones are retried by the notifications cron. dedupeKey makes each reminder go out once.
+ */
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: id(),
+    userId: uuid("user_id").notNull().references(() => users.id),
+    toPhone: text("to_phone").notNull(),
+    channel: notifyChannel("channel").notNull(),
+    templateKey: text("template_key").notNull(),
+    params: jsonb("params").notNull().default({}),
+    locale: text("locale").notNull().default("fr"),
+    dedupeKey: text("dedupe_key").notNull().unique(),
+    status: notificationStatus("status").notNull().default("queued"),
+    attempts: integer("attempts").notNull().default(0),
+    /** Channel that actually delivered it (WhatsApp, or SMS after a WhatsApp failure). */
+    sentVia: notifyChannel("sent_via"),
+    providerMessageId: text("provider_message_id"),
+    lastError: text("last_error"),
+    nextAttemptAt: ts("next_attempt_at").defaultNow().notNull(),
+    sentAt: ts("sent_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("notifications_due_idx").on(t.status, t.nextAttemptAt)],
 );
 
 /* ───────────────────────── Catalogue ───────────────────────── */

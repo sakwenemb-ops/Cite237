@@ -20,6 +20,7 @@ import { listPhotosForOwner } from "@/server/services/media";
 import { getMyListing } from "@/server/services/publishing";
 import { verificationForOwner } from "@/server/services/verification";
 import { OwnerVerificationPanel } from "@/components/verification/owner-panel";
+import { OwnerVisits } from "@/components/visits/owner-visits";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -49,10 +50,11 @@ async function Manage({ params }: { params: PageProps<"/[locale]/mes-annonces/[i
     throw err;
   }
   const l = row.listing;
-  const [t, tl, tv, format, photos, verification] = await Promise.all([
+  const [t, tl, tv, tvis, format, photos, verification] = await Promise.all([
     getTranslations("Publisher"),
     getTranslations("Listing"),
     getTranslations("Verify"),
+    getTranslations("Visits"),
     getFormatter(),
     listPhotosForOwner(user.id, id),
     verificationForOwner(user.id, id),
@@ -127,6 +129,10 @@ async function Manage({ params }: { params: PageProps<"/[locale]/mes-annonces/[i
             {l.status === "published" && (
               <Link href={{ pathname: "/logement/[id]", params: { id } }} className="block text-sm font-bold text-forest-500 underline underline-offset-4">{t("view")}</Link>
             )}
+          </section>
+          <section className={section} aria-labelledby="visits-title">
+            <h2 id="visits-title" className="text-lg font-bold text-ink">{tvis("ownerTitle")}</h2>
+            <OwnerVisits ownerId={user.id} listingId={id} live={l.status === "published"} locale={locale} />
           </section>
           <section className={section} aria-labelledby="verify-title">
             <h2 id="verify-title" className="text-lg font-bold text-ink">{tv("ownerTitle")}</h2>

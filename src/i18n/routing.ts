@@ -16,6 +16,7 @@ export const routing = defineRouting({
     "/logement/[id]": { fr: "/logement/[id]", en: "/listing/[id]" },
     "/paiement": { fr: "/paiement", en: "/checkout" },
     "/paiement/[reference]": { fr: "/paiement/[reference]", en: "/checkout/[reference]" },
+    "/mes-visites": { fr: "/mes-visites", en: "/my-visits" },
     "/mes-annonces": { fr: "/mes-annonces", en: "/my-listings" },
     "/mes-annonces/nouvelle": { fr: "/mes-annonces/nouvelle", en: "/my-listings/new" },
     "/mes-annonces/[id]": { fr: "/mes-annonces/[id]", en: "/my-listings/[id]" },

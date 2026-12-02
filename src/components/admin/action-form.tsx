@@ -43,8 +43,8 @@ export function ActionForm({
             disabled={pending}
             className={
               b.variant === "danger"
-                ? "inline-flex h-10 items-center rounded-full bg-danger px-4 text-sm font-bold text-white disabled:opacity-60"
-                : buttonClasses({ variant: b.variant ?? "secondary", className: "h-10 text-sm" })
+                ? "inline-flex h-11 items-center rounded-[var(--radius-control)] bg-danger px-4 text-[0.95rem] font-bold text-white disabled:opacity-60"
+                : buttonClasses({ variant: b.variant ?? "secondary" })
             }
           >
             {b.label}

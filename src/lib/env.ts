@@ -27,6 +27,10 @@ const schema = z.object({
   /** HMAC key for login codes and IP hashes. Required (≥32 chars) in production. */
   OTP_SECRET: z.string().min(16).default("dev-only-otp-secret-change-me"),
   SMS_PROVIDER: z.enum(["mock"]).default("mock"),
+  WHATSAPP_PROVIDER: z.enum(["mock", "cloud"]).default("mock"),
+  WHATSAPP_TOKEN: z.string().optional(),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
+  WHATSAPP_API_VERSION: z.string().default("v26.0"),
 });
 
 export type Env = z.infer<typeof schema>;

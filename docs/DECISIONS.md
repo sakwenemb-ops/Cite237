@@ -102,3 +102,16 @@ next-intl with `localePrefix: "as-needed"` and localised paths (`/tarifs` ↔ `/
   - Paiements: filter by status, search by payer number or reference; "Revérifier auprès de l'opérateur" for pending ones (asks the provider, never trusts our row).
 - **Suspension:** the person is logged out everywhere, can't log in, and their listings disappear from search, listing pages and contact unlocks until reactivated (nothing is deleted). Admins can't suspend themselves or another admin.
 - Every admin function re-checks the admin role in the database, and every decision is written to `audit_log`. Two admins deciding the same thing at once: the second gets "Déjà traité".
+
+## 021 — Visits and WhatsApp reminders (Phase 6)
+- **Visits are free** (confirms 006). The owner offers times (day, hour, 30–120 min, 1–20 people) between 6:00 and 19:00, from 2 hours to 60 days ahead. House hunters see the next 21 days.
+- **Booking needs the owner's number to be unlocked first** (setting `viewingRequiresUnlock`, on by default). Otherwise free booking would replace the paid contact unlock. Can be switched off in `platform_settings` without a code change.
+- Flow: requested → owner confirms or declines (reason sent) → confirmed. Either side can cancel before the visit; the owner records "visite faite" / "pas venu" afterwards. Requests not answered 1 hour before the visit are declined automatically and the house hunter is told.
+- The exact address (landmark) and the owner's number are only shown to the house hunter once the visit is confirmed.
+- Limits: one open booking per person per listing, 5 open bookings per person in total, capacity enforced with a row lock (tested with 5 simultaneous bookings).
+- **Messages:** WhatsApp by default; each person can choose SMS on their account page or when booking. If WhatsApp fails (not on WhatsApp, error), the same message goes by SMS straight away.
+- **Reminders** 24 h and 2 h before each confirmed visit, to both sides. A reminder is skipped if the visit was confirmed after its moment; if the job ran late, only the nearest one is sent.
+- **Outbox:** every message is saved in `notifications` in the same transaction as the action, then sent. Failed sends are retried (after 1, 5 and 30 minutes, 4 tries in total). A unique `dedupe_key` guarantees each message goes out once.
+- **Cron:** `GET /api/cron/notifications` every 5 minutes with `Authorization: Bearer $CRON_SECRET` (reminders, expiry, sending and retries).
+- **WhatsApp provider:** Meta WhatsApp Cloud API (`WHATSAPP_PROVIDER=cloud`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION`, default v26.0). Messages that start a conversation must be approved templates (category Utility, FR and EN). `docs/WHATSAPP_TEMPLATES.md` lists them, generated from the code (`pnpm whatsapp:templates`; a test fails if it is out of date).
+- Before launch: create the WhatsApp Business account, get the 7 templates approved, and choose an SMS provider (SMS is still the mock).

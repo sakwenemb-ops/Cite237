@@ -14,6 +14,9 @@ import { db } from "@/server/db";
 import { products } from "@/server/db/schema";
 import { getContactBalance } from "@/server/services/contact";
 import { getActivePlan } from "@/server/services/plans";
+import { pendingRequestCount } from "@/server/services/viewings";
+import { ChannelForm } from "@/components/visits/channel-form";
+import { users } from "@/server/db/schema";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations({ locale: (await rootLocale()) as "fr" | "en", namespace: "Auth" });
@@ -44,16 +47,19 @@ async function Account() {
   if (!user!.onboarded) redirect({ href: "/bienvenue", locale });
   const u = user!;
 
-  const [t, tNav, format, balance, plan] = await Promise.all([
+  const isPublisher = u.role === "landlord" || u.role === "agent";
+  const [t, tNav, tv, format, balance, plan, [prefs], pending] = await Promise.all([
     getTranslations("Auth"),
     getTranslations("Nav"),
+    getTranslations("Visits"),
     getFormatter(),
     getContactBalance(u.id),
     getActivePlan(db, u.id),
+    db.select({ channel: users.notifyChannel }).from(users).where(eq(users.id, u.id)),
+    isPublisher ? pendingRequestCount(u.id) : Promise.resolve(0),
   ]);
   const [planProduct] = plan ? await db.select().from(products).where(eq(products.code, plan.productCode)) : [];
   const date = (d: Date) => format.dateTime(d, { day: "numeric", month: "long", year: "numeric" });
-  const isPublisher = u.role === "landlord" || u.role === "agent";
 
   return (
     <div className="space-y-8">
@@ -89,7 +95,20 @@ async function Account() {
         ) : null}
       </dl>
 
+      {pending > 0 && (
+        <Link href="/mes-annonces" className="flex items-center justify-between rounded-[var(--radius-card)] bg-taxi-100 p-4 font-bold text-ink ring-1 ring-taxi-400 hover:bg-taxi-400">
+          {tv("pendingRequests", { count: pending })} <span aria-hidden>→</span>
+        </Link>
+      )}
+
+      <section aria-labelledby="channel" className="space-y-2 rounded-[var(--radius-card)] bg-white p-5 ring-1 ring-line">
+        <h2 id="channel" className="font-bold text-ink">{tv("channelTitle")}</h2>
+        <p className="text-sm text-muted">{tv("channelHint")}</p>
+        <ChannelForm current={prefs?.channel ?? "whatsapp"} />
+      </section>
+
       <div className="flex flex-wrap gap-3">
+        <Link href="/mes-visites" className={buttonClasses({ variant: "secondary" })}>{tNav("myVisits")}</Link>
         {u.role === "verifier" && (
           <Link href="/verifications" className={buttonClasses({ variant: "primary" })}>{tNav("visits")}</Link>
         )}
