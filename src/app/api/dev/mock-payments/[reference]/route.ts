@@ -5,6 +5,7 @@ import { db } from "@/server/db";
 import { paymentTransactions } from "@/server/db/schema";
 import { getPaymentProvider, MockPaymentProvider } from "@/server/providers/payments";
 import { handlePaymentWebhook } from "@/server/services/payments";
+import { mockPaymentsEnabled } from "@/server/providers/payments/mock-enabled";
 
 const Body = z.object({ outcome: z.enum(["successful", "failed"]) });
 
@@ -13,7 +14,7 @@ const Body = z.object({ outcome: z.enum(["successful", "failed"]) });
  * then delivers a signed webhook through the real webhook pipeline.
  */
 export async function POST(req: NextRequest, ctx: RouteContext<"/api/dev/mock-payments/[reference]">) {
-  if (process.env.NODE_ENV === "production") return NextResponse.json({ ok: false }, { status: 404 });
+  if (!mockPaymentsEnabled()) return NextResponse.json({ ok: false }, { status: 404 });
   const { reference } = await ctx.params;
   const { outcome } = Body.parse(await req.json());
   const [tx] = await db.select().from(paymentTransactions).where(eq(paymentTransactions.reference, reference));

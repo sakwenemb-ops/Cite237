@@ -37,7 +37,10 @@ export function SiteHeader() {
           <Link href="/tarifs" className="hidden rounded-lg px-2.5 py-2 text-sm font-semibold text-muted hover:text-ink sm:block">
             {t("pricing")}
           </Link>
-          <LanguageSwitcher />
+          {/* Reads the current URL, so it streams in; the fallback has the same size. */}
+          <Suspense fallback={<span aria-hidden className="h-10 w-[5.25rem] rounded-full bg-mist" />}>
+            <LanguageSwitcher />
+          </Suspense>
           <span className="hidden md:block">
             <Link href="/tarifs" className={buttonClasses({ variant: "gold" })}>
               {t("publish")}

@@ -23,7 +23,9 @@ export function getPaymentProvider(name: ProviderName = env().PAYMENT_PROVIDER):
   let provider: PaymentProvider;
   switch (name) {
     case "mock":
-      if (e.NODE_ENV === "production") throw new Error("Mock payment provider is disabled in production");
+      if (e.NODE_ENV === "production" && process.env.ALLOW_MOCK_PAYMENTS !== "true") {
+        throw new Error("Mock payment provider is disabled in production");
+      }
       provider = new MockPaymentProvider(e.MOCK_WEBHOOK_SECRET);
       break;
     case "campay":

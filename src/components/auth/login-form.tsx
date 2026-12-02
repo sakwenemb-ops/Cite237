@@ -26,6 +26,11 @@ export function LoginForm() {
   const next = useSearchParams().get("next") ?? "";
   const locale = useLocale();
   const [state, action, pending] = useActionState<LoginState, FormData>(loginAction, { step: "phone" });
+
+  // Login state changed: full page load so every page (header, cached routes) is fresh.
+  useEffect(() => {
+    if (state.redirectTo) window.location.assign(state.redirectTo);
+  }, [state.redirectTo]);
   const secondsLeft = useCountdown(state.resendAt);
   const codeRef = useRef<HTMLInputElement>(null);
 
@@ -38,6 +43,10 @@ export function LoginForm() {
       {t(`errors.${state.error.key}` as "errors.generic", state.error.values ?? {})}
     </p>
   );
+
+  if (state.step === "done") {
+    return <p role="status" className="font-semibold text-forest-500">{t("verifying")}</p>;
+  }
 
   if (state.step === "phone") {
     return (

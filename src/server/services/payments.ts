@@ -23,6 +23,7 @@ export type PaymentView = {
   amountXaf: number;
   productCode: string;
   fulfilled: boolean;
+  targetListingId: string | null;
 };
 
 /**
@@ -349,6 +350,7 @@ function toView(tx: typeof paymentTransactions.$inferSelect, productCode: string
     amountXaf: tx.amountXaf,
     productCode,
     fulfilled: tx.fulfilledAt !== null,
+    targetListingId: tx.targetListingId,
   };
 }
 

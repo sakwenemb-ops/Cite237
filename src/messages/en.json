@@ -71,7 +71,9 @@
     "launchOffer": "Launch offer",
     "perContact": "{price} per contact",
     "perDay": "{price} per day",
-    "pay": "Pay with MTN MoMo or Orange Money"
+    "pay": "Pay with MTN MoMo or Orange Money",
+    "buy": "Buy",
+    "boostFromListing": "From your listing's page"
   },
   "Footer": {
     "tagline": "Trust first, for renting in Cameroon.",
@@ -155,5 +157,72 @@
     "seePricing": "See offers",
     "logout": "Log out",
     "loading": "Loading…"
+  },
+  "Detail": {
+    "back": "Back to listings",
+    "published": "Published on {date}",
+    "description": "Description",
+    "contactTitle": "Contact the owner",
+    "contactAgentTitle": "Contact the agent",
+    "loginToContact": "Log in to see the number",
+    "loginHint": "Quick and free: a code by SMS, no password.",
+    "login": "Log in",
+    "lockedHint": "The number and WhatsApp show once unlocked. You keep access to this listing for good.",
+    "useCredit": "Show the number (uses 1 contact)",
+    "usePass": "Show the number (included in your Pass)",
+    "creditsLeft": "{count, plural, one {You have # contact left.} other {You have # contacts left.}}",
+    "passActive": "Hunter Pass active until {date}.",
+    "chooseOffer": "Choose an offer",
+    "buy": "Pay {price}",
+    "call": "Call",
+    "whatsapp": "Message on WhatsApp",
+    "unlocked": "Contact unlocked",
+    "safety": "Never pay rent or an advance before you've visited and checked the place.",
+    "ownerTitle": "This is your listing",
+    "ownerText": "Feature it so it shows first in its neighbourhood.",
+    "boostCta": "Feature this listing",
+    "boostActive": "Featured",
+    "errors": {
+      "payment_required": "Choose an offer to see this number.",
+      "rate_limited": "Daily contact limit reached. Try again tomorrow.",
+      "not_found": "This listing is no longer available.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "Checkout": {
+    "title": "Checkout",
+    "summary": "Your purchase",
+    "forListing": "For the listing: {title}",
+    "phoneLabel": "Mobile Money number (MTN or Orange)",
+    "phoneHint": "The payment request will be sent to this number.",
+    "network": {
+      "mtn": "MTN Mobile Money",
+      "orange": "Orange Money",
+      "unknown": "Unrecognised operator"
+    },
+    "pay": "Pay {price}",
+    "paying": "Sending the request…",
+    "secure": "Secure payment. Nothing is charged without your PIN.",
+    "waitingTitle": "Approve on your phone",
+    "waitingText": "A payment request for {price} was sent. Enter your Mobile Money PIN to confirm.",
+    "waitingHelp": "Nothing showing? Open your MTN MoMo or Orange Money menu and approve the pending request.",
+    "checking": "Checking the payment…",
+    "successTitle": "Payment successful",
+    "successText": "Thank you! Your purchase is active.",
+    "continue": "Continue",
+    "failedTitle": "Payment not completed",
+    "failedText": "The payment was declined or cancelled. Nothing was charged.",
+    "expiredText": "The request expired without approval. Nothing was charged.",
+    "retry": "Try again",
+    "devApprove": "Simulate approval (test mode)",
+    "devReject": "Simulate a decline",
+    "errors": {
+      "invalid_input": "Not a valid Cameroonian MTN or Orange number.",
+      "forbidden": "This offer isn't available for your account type.",
+      "not_found": "Offer not found.",
+      "conflict": "Only published listings can be featured.",
+      "provider_unavailable": "The payment service is unavailable. Try again in a moment.",
+      "generic": "Something went wrong. Try again."
+    }
   }
 }

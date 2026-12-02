@@ -6,7 +6,9 @@ import { connection } from "next/server";
 import { locale as rootLocale } from "next/root-params";
 import { Suspense } from "react";
 import { CheckIcon } from "@/components/ui/icons";
+import { buttonClasses } from "@/components/ui/button";
 import { Container, SkeletonCards } from "@/components/ui/primitives";
+import { Link } from "@/i18n/navigation";
 import { formatXAF } from "@/lib/money";
 import { db } from "@/server/db";
 import { products } from "@/server/db/schema";
@@ -105,6 +107,16 @@ async function PriceList() {
                         </li>
                       ))}
                     </ul>
+                    {p.kind === "listing_boost" ? (
+                      <p className="text-xs font-semibold text-muted">{t("boostFromListing")}</p>
+                    ) : (
+                      <Link
+                        href={{ pathname: "/paiement", query: { produit: p.code } }}
+                        className={buttonClasses({ variant: top ? "gold" : "secondary", className: "w-full" })}
+                      >
+                        {t("buy")}
+                      </Link>
+                    )}
                   </article>
                 </li>
               );

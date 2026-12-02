@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { onboardingAction, type OnboardingState } from "@/server/actions/auth";
 
@@ -13,6 +13,11 @@ export function OnboardingForm({ defaultName }: { defaultName?: string }) {
   const next = useSearchParams().get("next") ?? "";
   const locale = useLocale();
   const [state, action, pending] = useActionState<OnboardingState, FormData>(onboardingAction, {});
+
+  // Login state changed: full page load so every page (header, cached routes) is fresh.
+  useEffect(() => {
+    if (state.redirectTo) window.location.assign(state.redirectTo);
+  }, [state.redirectTo]);
 
   return (
     <form action={action} className="space-y-7">

@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { PinIcon, ShieldIcon } from "@/components/ui/icons";
+import { Link } from "@/i18n/navigation";
 import { formatXAF } from "@/lib/money";
 import type { PublicListingCard } from "@/server/services/listings";
 
@@ -22,7 +23,7 @@ export function ListingCard({ listing, locale }: { listing: PublicListingCard; l
 
   return (
     <article
-      className={`@container group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ${
+      className={`@container group relative flex hover:ring-forest-500 h-full flex-col overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ${
         listing.featured ? "ring-2 ring-taxi-400" : "ring-line"
       }`}
     >
@@ -48,7 +49,12 @@ export function ListingCard({ listing, locale }: { listing: PublicListingCard; l
           <span className="font-sign-tight text-[1.35rem]">{formatXAF(listing.rentMonthly, locale)}</span>
           <span className="text-sm text-muted"> {t("perMonth")}</span>
         </p>
-        <h3 className="line-clamp-2 text-[0.95rem] font-semibold leading-snug text-ink">{listing.title}</h3>
+        <h3 className="line-clamp-2 text-[0.95rem] font-semibold leading-snug text-ink">
+          {/* Stretched link: the whole card is clickable, with one accessible name. */}
+          <Link href={{ pathname: "/logement/[id]", params: { id: listing.id } }} className="after:absolute after:inset-0 after:content-['']">
+            {listing.title}
+          </Link>
+        </h3>
         <p className="mt-auto flex items-center gap-1 pt-2 text-sm font-medium text-forest-500">
           <PinIcon /> {listing.neighbourhood}
         </p>

@@ -25,6 +25,12 @@ export type ListingDetail = {
   description: string;
   rentMonthly: number;
   neighbourhood: string;
+  neighbourhoodSlug: string;
+  propertyType: string;
+  bedrooms: number;
+  publishedAt: Date | null;
+  isOwner: boolean;
+  publisherRole: "landlord" | "agent" | string;
   featured: boolean;
   verifiedAgent: boolean;
   media: { id: string; storageKey: string; kind: string }[];
@@ -43,6 +49,10 @@ export async function getListingForViewer(listingId: string, viewer: Viewer, dat
     .select({
       listing: listings,
       neighbourhood: neighbourhoods.name,
+      neighbourhoodSlug: neighbourhoods.slug,
+      propertyType: sql<string>`p.type`,
+      bedrooms: sql<number>`p.bedrooms`.mapWith(Number),
+      publisherRole: sql<string>`(select role from users u where u.id = ${listings.publisherId})`,
       featured: sql<boolean>`exists (select 1 from ${listingBoosts} b where b.listing_id = ${listings.id} and b.starts_at <= ${now} and b.ends_at > ${now})`,
     })
     .from(listings)
@@ -88,6 +98,12 @@ export async function getListingForViewer(listingId: string, viewer: Viewer, dat
     description: l.description,
     rentMonthly: l.rentMonthly,
     neighbourhood: row.neighbourhood,
+    neighbourhoodSlug: row.neighbourhoodSlug,
+    propertyType: row.propertyType,
+    bedrooms: row.bedrooms,
+    publishedAt: l.publishedAt,
+    isOwner,
+    publisherRole: row.publisherRole,
     featured: Boolean(row.featured),
     verifiedAgent: badges.has(l.publisherId),
     media,

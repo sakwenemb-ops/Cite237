@@ -71,7 +71,9 @@
     "launchOffer": "Offre de lancement",
     "perContact": "soit {price} par contact",
     "perDay": "soit {price} par jour",
-    "pay": "Paiement MTN MoMo ou Orange Money"
+    "pay": "Paiement MTN MoMo ou Orange Money",
+    "buy": "Acheter",
+    "boostFromListing": "Depuis la page de votre annonce"
   },
   "Footer": {
     "tagline": "La confiance d'abord, pour louer au Cameroun.",
@@ -155,5 +157,72 @@
     "seePricing": "Voir les offres",
     "logout": "Se déconnecter",
     "loading": "Chargement…"
+  },
+  "Detail": {
+    "back": "Retour aux annonces",
+    "published": "Publiée le {date}",
+    "description": "Description",
+    "contactTitle": "Contacter le propriétaire",
+    "contactAgentTitle": "Contacter l'agent",
+    "loginToContact": "Connectez-vous pour voir le numéro",
+    "loginHint": "Gratuit et rapide : un code par SMS, pas de mot de passe.",
+    "login": "Se connecter",
+    "lockedHint": "Le numéro et WhatsApp s'affichent après déblocage. Vous gardez l'accès à cette annonce pour toujours.",
+    "useCredit": "Voir le numéro (1 contact utilisé)",
+    "usePass": "Voir le numéro (inclus dans votre Pass)",
+    "creditsLeft": "{count, plural, one {Il vous reste # contact.} other {Il vous reste # contacts.}}",
+    "passActive": "Pass Chercheur actif jusqu'au {date}.",
+    "chooseOffer": "Choisissez une offre",
+    "buy": "Payer {price}",
+    "call": "Appeler",
+    "whatsapp": "Écrire sur WhatsApp",
+    "unlocked": "Contact débloqué",
+    "safety": "Ne payez jamais de loyer ni d'avance avant d'avoir visité et vérifié le logement.",
+    "ownerTitle": "C'est votre annonce",
+    "ownerText": "Mettez-la à la une pour qu'elle apparaisse en premier dans son quartier.",
+    "boostCta": "Mettre à la une",
+    "boostActive": "À la une",
+    "errors": {
+      "payment_required": "Choisissez une offre pour voir ce numéro.",
+      "rate_limited": "Limite de contacts atteinte pour aujourd'hui. Réessayez demain.",
+      "not_found": "Cette annonce n'est plus disponible.",
+      "generic": "Une erreur est survenue. Réessayez."
+    }
+  },
+  "Checkout": {
+    "title": "Paiement",
+    "summary": "Votre achat",
+    "forListing": "Pour l'annonce : {title}",
+    "phoneLabel": "Numéro Mobile Money (MTN ou Orange)",
+    "phoneHint": "La demande de paiement sera envoyée sur ce numéro.",
+    "network": {
+      "mtn": "MTN Mobile Money",
+      "orange": "Orange Money",
+      "unknown": "Opérateur non reconnu"
+    },
+    "pay": "Payer {price}",
+    "paying": "Envoi de la demande…",
+    "secure": "Paiement sécurisé. Rien n'est débité sans votre code secret.",
+    "waitingTitle": "Validez sur votre téléphone",
+    "waitingText": "Une demande de paiement de {price} a été envoyée. Entrez votre code secret Mobile Money pour confirmer.",
+    "waitingHelp": "Rien ne s'affiche ? Ouvrez votre menu MTN MoMo ou Orange Money et validez la demande en attente.",
+    "checking": "Vérification du paiement…",
+    "successTitle": "Paiement réussi",
+    "successText": "Merci ! Votre achat est activé.",
+    "continue": "Continuer",
+    "failedTitle": "Paiement non abouti",
+    "failedText": "Le paiement a été refusé ou annulé. Aucun montant n'a été débité.",
+    "expiredText": "La demande a expiré sans validation. Aucun montant n'a été débité.",
+    "retry": "Réessayer",
+    "devApprove": "Simuler la validation (mode test)",
+    "devReject": "Simuler un refus",
+    "errors": {
+      "invalid_input": "Numéro MTN ou Orange camerounais invalide.",
+      "forbidden": "Cette offre n'est pas disponible pour votre type de compte.",
+      "not_found": "Offre introuvable.",
+      "conflict": "Seules les annonces publiées peuvent être mises à la une.",
+      "provider_unavailable": "Le service de paiement est indisponible. Réessayez dans un instant.",
+      "generic": "Une erreur est survenue. Réessayez."
+    }
   }
 }

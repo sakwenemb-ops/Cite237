@@ -5,6 +5,11 @@ import type { CollectRequest, CollectResult, IncomingWebhook, PaymentProvider, S
 
 type MockTx = { externalReference: string; amount: number; currency: string; status: ProviderStatus };
 
+// Process-wide store: Next.js bundles Server Actions and Route Handlers separately,
+// so module-level state would otherwise be duplicated between them.
+const store = globalThis as unknown as { __citeMockPayments?: Map<string, MockTx> };
+const sharedTxs = (store.__citeMockPayments ??= new Map<string, MockTx>());
+
 /**
  * In-process fake aggregator for development and tests.
  * - `collect` creates a pending transaction (like a USSD prompt sent to the phone).
@@ -14,7 +19,7 @@ type MockTx = { externalReference: string; amount: number; currency: string; sta
  */
 export class MockPaymentProvider implements PaymentProvider {
   readonly name = "mock" as const;
-  private readonly txs = new Map<string, MockTx>();
+  private readonly txs = sharedTxs;
 
   constructor(private readonly webhookSecret = "mock-webhook-secret") {}
 

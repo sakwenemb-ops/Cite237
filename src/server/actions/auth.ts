@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
@@ -12,10 +12,20 @@ import { AppError } from "@/server/errors";
 import { completeOnboarding, ONBOARDING_ROLES, requestOtp, verifyOtp, type OnboardingRole } from "@/server/services/auth";
 import { deleteSession } from "@/server/services/sessions";
 
+/**
+ * Who is signed in changed: drop every page the browser has cached
+ * (e.g. a checkout page cached as "please log in" before login).
+ */
+function signedInStateChanged() {
+  revalidatePath("/[locale]", "layout");
+}
+
 export type AuthError = { key: string; values?: Record<string, number> };
 
 export type LoginState = {
-  step: "phone" | "code";
+  step: "phone" | "code" | "done";
+  /** Set when logged in: the client does a full page load there (fresh, signed-in pages everywhere). */
+  redirectTo?: string;
   phone?: string;
   /** Epoch ms when "Resend" becomes available. */
   resendAt?: number;
@@ -95,11 +105,11 @@ export async function loginAction(prev: LoginState, form: FormData): Promise<Log
   } catch (err) {
     return { ...prev, step: "code", phone, error: toAuthError(err) };
   }
-  refresh(); // header must show the signed-in state
-  redirect(destination);
+  signedInStateChanged();
+  return { step: "done", redirectTo: destination };
 }
 
-export type OnboardingState = { error?: AuthError; fullName?: string; role?: string };
+export type OnboardingState = { error?: AuthError; fullName?: string; role?: string; redirectTo?: string };
 
 export async function onboardingAction(_prev: OnboardingState, form: FormData): Promise<OnboardingState> {
   const locale = formLocale(form);
@@ -116,14 +126,15 @@ export async function onboardingAction(_prev: OnboardingState, form: FormData): 
     return { fullName, role, error: { key: "generic" } };
   }
   const next = safeNextPath(String(form.get("next") ?? ""));
-  refresh();
-  redirect(next ?? getPathname({ href: role === "tenant" ? "/" : "/tarifs", locale }));
+  // No revalidation here: it would re-render /bienvenue, whose gate sends onboarded users to /compte
+  // before the client can follow redirectTo. The client does a full page load instead.
+  return { redirectTo: next ?? getPathname({ href: role === "tenant" ? "/" : "/tarifs", locale }) };
 }
 
 export async function logoutAction(form: FormData): Promise<void> {
   const locale = formLocale(form);
   await deleteSession(await readSessionToken());
   await clearSessionCookie();
-  refresh();
+  signedInStateChanged();
   redirect(getPathname({ href: "/", locale }));
 }

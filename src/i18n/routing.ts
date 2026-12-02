@@ -12,6 +12,9 @@ export const routing = defineRouting({
     "/connexion": { fr: "/connexion", en: "/login" },
     "/bienvenue": { fr: "/bienvenue", en: "/welcome" },
     "/compte": { fr: "/compte", en: "/account" },
+    "/logement/[id]": { fr: "/logement/[id]", en: "/listing/[id]" },
+    "/paiement": { fr: "/paiement", en: "/checkout" },
+    "/paiement/[reference]": { fr: "/paiement/[reference]", en: "/checkout/[reference]" },
   },
 });
 

@@ -60,3 +60,10 @@ next-intl with `localePrefix: "as-needed"` and localised paths (`/tarifs` ↔ `/
 - **Deployment requirement:** run behind a proxy that overwrites `X-Forwarded-For`; otherwise the per-IP limit can be bypassed.
 - SMS provider: mock only (`SMS_PROVIDER=mock`). Production refuses the mock unless `ALLOW_MOCK_SMS=true`, which must only be used for tests. A real provider is needed before launch.
 - Server Actions can't read `next/root-params`, so forms post their `locale` (validated against the allowed list).
+
+## 017 — Buying flow (Phase 3a)
+- Listing page `/logement/[id]` (`/en/listing/[id]`). The contact box has five states: visitor (log in), owner (feature your listing), unlocked (call, WhatsApp, safety tip), has pass/credits (one-tap unlock), and no balance (paywall with the four tenant offers).
+- Checkout `/paiement?produit=…&annonce=…&next=…`: the payer's own number is pre-filled and the network is detected. One Idempotency-Key per checkout screen prevents double charges. Then `/paiement/[reference]` polls every 3 s for up to 5 minutes, shows "approve on your phone", and returns to `next` on success. The reconciliation cron covers anything after that.
+- A credit isn't spent automatically after buying: the user taps "Voir le numéro (1 contact utilisé)", so it's always clear what was used.
+- Test mode: "Simuler la validation" only exists when `PAYMENT_PROVIDER=mock` outside production, or with `ALLOW_MOCK_PAYMENTS=true` (E2E only).
+- Login and sign-up end with a **full page load** to the destination: the browser otherwise reuses pages it cached while logged out (found by E2E). Logout uses `revalidatePath("/[locale]", "layout")`.

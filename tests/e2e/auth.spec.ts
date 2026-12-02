@@ -1,32 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Fresh number and client IP per test so rate limits from earlier runs never interfere.
-const randomPhone = () => `69${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
-const randomIp = () => `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
+import { freshIp, randomPhone, readCode } from "./helpers";
 
-test.beforeEach(async ({ context }) => {
-  await context.setExtraHTTPHeaders({ "x-forwarded-for": randomIp() });
-});
+test.beforeEach(async ({ context }) => freshIp(context));
 
 async function requestCode(page: Page, phone: string) {
   await page.goto("/connexion");
   await page.getByLabel("Numéro de téléphone").fill(phone);
   await page.getByRole("button", { name: "Recevoir le code" }).click();
   await expect(page.getByLabel("Code à 6 chiffres")).toBeVisible();
-}
-
-/** Waits until the code screen is shown, then polls the mock SMS outbox (no fixed sleeps, no races). */
-async function readCode(page: Page, phone: string): Promise<string> {
-  await expect(page.getByLabel("Code à 6 chiffres")).toBeVisible();
-  let code: string | null = null;
-  await expect
-    .poll(async () => {
-      const body = await (await page.request.get(`/api/dev/last-sms?to=${phone}`)).json();
-      code = body.code;
-      return code;
-    }, { timeout: 5000 })
-    .toMatch(/^\d{6}$/);
-  return code!;
 }
 
 test("sign up: phone → SMS code → name and role → account; then log out", async ({ page }) => {
