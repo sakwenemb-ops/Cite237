@@ -83,6 +83,12 @@ async function NeighbourhoodChips({ searchParams }: { searchParams: SP }) {
           </li>
         ))}
       </ul>
+      <Link
+        href={{ pathname: "/recherche", query: selected ? { quartier: selected } : {} }}
+        className="mt-4 inline-flex items-center gap-2 font-bold text-taxi-400 underline-offset-4 hover:underline"
+      >
+        {t("moreFilters")} →
+      </Link>
     </nav>
   );
 }
@@ -159,11 +165,12 @@ async function Latest({ searchParams }: { searchParams: SP }) {
     <section aria-labelledby="latest" className="space-y-5">
       <header className="flex items-end justify-between gap-4">
         <h2 id="latest" className="font-sign text-[1.75rem] text-ink sm:text-[2.1rem]">{title}</h2>
-        {hood && (
-          <Link href="/" scroll={false} className="text-sm font-bold text-forest-500 underline-offset-4 hover:underline">
-            {t("seeAll")}
-          </Link>
-        )}
+        <Link
+          href={{ pathname: "/recherche", query: hood ? { quartier: hood.slug } : {} }}
+          className="text-sm font-bold text-forest-500 underline-offset-4 hover:underline"
+        >
+          {t("seeAll")}
+        </Link>
       </header>
       {listings.length === 0 ? (
         <p className="rounded-[var(--radius-card)] bg-mist p-6 text-muted">{t("emptyListings")}</p>

@@ -87,3 +87,18 @@ next-intl with `localePrefix: "as-needed"` and localised paths (`/tarifs` ↔ `/
 - Evidence photos are **private**: only admins and the assigned verifier can open them, never cached. Their GPS metadata is stripped like all photos; the location kept is the one recorded by the visit form.
 - Staff pages (`/verifications`, `/admin/verifications`) return "Page introuvable" to anyone without the role. Staff accounts are created from the server with `pnpm staff add 6XXXXXXXX admin|verifier "Nom"` (never through sign-up).
 - Not done yet: verifier pay/tracking, automatic reminders before expiry, re-verification on big edits to a listing.
+
+## 020 — Search and admin dashboard (Phase 5)
+- **Search page** `/recherche` (`/en/search`). Filters: neighbourhood, type (several), monthly rent min/max (preset steps from 25 000 to 1 000 000 FCFA), minimum bedrooms (1+ to 4+), "Vérifiées uniquement". 24 results per page.
+- Filters live in the address (`?quartier=bastos&type=studio,apartment&prix_max=100000&chambres=2&verifiee=1&tri=price_asc&page=2`) so a search can be shared on WhatsApp. Bad or old values are ignored instead of causing an error.
+- The filter form is a plain GET form: it works without JavaScript, and folds behind a "Filtres" button on phones (CSS only).
+- **Sorting:** "Plus récents" (default) keeps paid boosts on top, as sold. "Prix croissant / décroissant" are strictly by price: a boost doesn't override what the person asked for.
+- `GET /api/listings` accepts the same filters and returns `total`.
+- **Admin dashboard** `/admin` with tabs:
+  - Vue d'ensemble: what's waiting, money collected (today / 7 days), key counts, last actions.
+  - Annonces: held listings (approve / refuse with a reason sent by SMS), flagged photos.
+  - Vérifications (Phase 4).
+  - Utilisateurs: search by number or name; suspend (reason required) / reactivate; reset warnings.
+  - Paiements: filter by status, search by payer number or reference; "Revérifier auprès de l'opérateur" for pending ones (asks the provider, never trusts our row).
+- **Suspension:** the person is logged out everywhere, can't log in, and their listings disappear from search, listing pages and contact unlocks until reactivated (nothing is deleted). Admins can't suspend themselves or another admin.
+- Every admin function re-checks the admin role in the database, and every decision is written to `audit_log`. Two admins deciding the same thing at once: the second gets "Déjà traité".

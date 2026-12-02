@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AdminNav } from "@/components/admin/admin-nav";
 import { AssignForm } from "@/components/verification/assign-form";
 import { requireStaff } from "@/components/verification/staff-gate";
 import { Container } from "@/components/ui/primitives";
@@ -31,6 +32,7 @@ async function Queue({ params }: { params: PageProps<"/[locale]/admin/verificati
   return (
     <div className="space-y-8">
       <h1 className="font-sign text-[2.2rem] text-ink sm:text-[2.8rem]">{t("queueTitle")}</h1>
+      <AdminNav current="/admin/verifications" />
       {queue.length === 0 && <p className="rounded-[var(--radius-card)] bg-mist p-6 text-muted">{t("queueEmpty")}</p>}
       {groups.filter((g) => g.items.length).map((g) => (
         <section key={g.status} className="space-y-3" aria-labelledby={`g-${g.status}`}>

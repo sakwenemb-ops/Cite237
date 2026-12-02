@@ -203,16 +203,50 @@ export type PublicListingCard = {
  * Featured (actively boosted) listings are pinned on top of each neighbourhood's results.
  * Among featured listings the order rotates daily so every paying publisher gets top slots.
  */
-export async function searchListings(
-  opts: { neighbourhoodId?: string; cityId?: string; limit?: number; offset?: number; now?: Date },
-  database: Db = db,
-): Promise<PublicListingCard[]> {
-  const now = opts.now ?? new Date();
-  const conditions = [eq(listings.status, "published")];
+export type ListingQuery = {
+  neighbourhoodId?: string;
+  cityId?: string;
+  types?: readonly string[];
+  minRent?: number;
+  maxRent?: number;
+  minBedrooms?: number;
+  verifiedOnly?: boolean;
+  /** "recent" keeps paid boosts on top; price sorts are strictly by price. */
+  sort?: "recent" | "price_asc" | "price_desc";
+  limit?: number;
+  offset?: number;
+  now?: Date;
+};
+
+/** A suspended publisher's listings disappear from public pages until the account is reactivated. */
+export const publisherActiveSql = sql`exists (select 1 from users pu where pu.id = ${listings.publisherId} and pu.status = 'active')`;
+
+function listingConditions(opts: ListingQuery, now: Date) {
+  const conditions = [eq(listings.status, "published"), publisherActiveSql];
   if (opts.neighbourhoodId) conditions.push(eq(neighbourhoods.id, opts.neighbourhoodId));
   if (opts.cityId) conditions.push(eq(neighbourhoods.cityId, opts.cityId));
+  if (opts.types?.length) conditions.push(sql`p.type in (${sql.join(opts.types.map((t) => sql`${t}`), sql`, `)})`);
+  if (opts.minRent) conditions.push(gte(listings.rentMonthly, opts.minRent));
+  if (opts.maxRent) conditions.push(sql`${listings.rentMonthly} <= ${opts.maxRent}`);
+  if (opts.minBedrooms) conditions.push(sql`p.bedrooms >= ${opts.minBedrooms}`);
+  if (opts.verifiedOnly) conditions.push(sql`${listings.verificationExpiresAt} > ${now}`);
+  return and(...conditions);
+}
 
+export async function searchListings(opts: ListingQuery, database: Db = db): Promise<PublicListingCard[]> {
+  const now = opts.now ?? new Date();
   const featured = sql<boolean>`exists (select 1 from ${listingBoosts} b where b.listing_id = ${listings.id} and b.starts_at <= ${now} and b.ends_at > ${now})`;
+  const order =
+    opts.sort === "price_asc"
+      ? [sql`${listings.rentMonthly} asc`, sql`${listings.publishedAt} desc nulls last`, sql`${listings.id}`]
+      : opts.sort === "price_desc"
+        ? [sql`${listings.rentMonthly} desc`, sql`${listings.publishedAt} desc nulls last`, sql`${listings.id}`]
+        : [
+            sql`${featured} desc`,
+            sql`case when ${featured} then md5(${listings.id}::text || ${now.toISOString().slice(0, 10)}) end`,
+            sql`${listings.publishedAt} desc nulls last`,
+            sql`${listings.id}`,
+          ];
 
   const rows = await database
     .select({
@@ -232,17 +266,24 @@ export async function searchListings(
     .from(listings)
     .innerJoin(sql`properties p`, sql`p.id = ${listings.propertyId}`)
     .innerJoin(neighbourhoods, sql`${neighbourhoods.id} = p.neighbourhood_id`)
-    .where(and(...conditions))
-    .orderBy(
-      sql`${featured} desc`,
-      sql`case when ${featured} then md5(${listings.id}::text || ${now.toISOString().slice(0, 10)}) end`,
-      sql`${listings.publishedAt} desc nulls last`,
-    )
+    .where(listingConditions(opts, now))
+    .orderBy(...order)
     .limit(Math.min(opts.limit ?? 20, 50))
     .offset(opts.offset ?? 0);
 
   const badges = await verifiedAgentIds(database, [...new Set(rows.map((r) => r.publisherId))], now);
   return rows.map(({ publisherId, ...r }) => ({ ...r, featured: Boolean(r.featured), verified: Boolean(r.verified), verifiedAgent: badges.has(publisherId) }));
+}
+
+export async function countListings(opts: ListingQuery, database: Db = db): Promise<number> {
+  const now = opts.now ?? new Date();
+  const [row] = await database
+    .select({ n: sql<number>`count(*)`.mapWith(Number) })
+    .from(listings)
+    .innerJoin(sql`properties p`, sql`p.id = ${listings.propertyId}`)
+    .innerJoin(neighbourhoods, sql`${neighbourhoods.id} = p.neighbourhood_id`)
+    .where(listingConditions(opts, now));
+  return row?.n ?? 0;
 }
 
 /** Homepage carousel: only boosted listings. */

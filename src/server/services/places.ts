@@ -23,7 +23,7 @@ export async function neighbourhoodsWithCounts(citySlug: string, database: Db = 
     .from(neighbourhoods)
     .innerJoin(cities, eq(cities.id, neighbourhoods.cityId))
     .leftJoin(sql`properties p`, sql`p.neighbourhood_id = ${neighbourhoods.id}`)
-    .leftJoin(listings, and(sql`${listings.propertyId} = p.id`, eq(listings.status, "published")))
+    .leftJoin(listings, and(sql`${listings.propertyId} = p.id`, eq(listings.status, "published"), sql`exists (select 1 from users pu where pu.id = ${listings.publisherId} and pu.status = 'active')`))
     .where(and(eq(cities.slug, citySlug), eq(cities.isActive, true)))
     .groupBy(neighbourhoods.id, neighbourhoods.slug, neighbourhoods.name)
     .orderBy(sql`count(${listings.id}) desc`, asc(neighbourhoods.name));

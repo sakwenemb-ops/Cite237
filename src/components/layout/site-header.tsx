@@ -34,6 +34,9 @@ export function SiteHeader() {
           <Logo />
         </Link>
         <nav className="flex items-center gap-1.5 sm:gap-3">
+          <Link href="/recherche" className="hidden rounded-lg px-2.5 py-2 text-sm font-semibold text-muted hover:text-ink sm:block">
+            {t("search")}
+          </Link>
           <Link href="/tarifs" className="hidden rounded-lg px-2.5 py-2 text-sm font-semibold text-muted hover:text-ink sm:block">
             {t("pricing")}
           </Link>

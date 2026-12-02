@@ -9,6 +9,7 @@ export const routing = defineRouting({
   pathnames: {
     "/": "/",
     "/tarifs": { fr: "/tarifs", en: "/pricing" },
+    "/recherche": { fr: "/recherche", en: "/search" },
     "/connexion": { fr: "/connexion", en: "/login" },
     "/bienvenue": { fr: "/bienvenue", en: "/welcome" },
     "/compte": { fr: "/compte", en: "/account" },
@@ -20,6 +21,10 @@ export const routing = defineRouting({
     "/mes-annonces/[id]": { fr: "/mes-annonces/[id]", en: "/my-listings/[id]" },
     "/verifications": "/verifications",
     "/verifications/[taskId]": "/verifications/[taskId]",
+    "/admin": "/admin",
+    "/admin/annonces": { fr: "/admin/annonces", en: "/admin/listings" },
+    "/admin/utilisateurs": { fr: "/admin/utilisateurs", en: "/admin/users" },
+    "/admin/paiements": { fr: "/admin/paiements", en: "/admin/payments" },
     "/admin/verifications": "/admin/verifications",
   },
 });

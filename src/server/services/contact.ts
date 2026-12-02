@@ -1,3 +1,4 @@
+import { publisherActiveSql } from "./listings";
 import { and, asc, count, eq, gt, gte, isNull, lte, or, sql } from "drizzle-orm";
 import { db, type Db } from "@/server/db";
 import {
@@ -55,6 +56,7 @@ export async function getListingForViewer(listingId: string, viewer: Viewer, dat
       propertyType: sql<string>`p.type`,
       bedrooms: sql<number>`p.bedrooms`.mapWith(Number),
       publisherRole: sql<string>`(select role from users u where u.id = ${listings.publisherId})`,
+      publisherActive: sql<boolean>`(select status = 'active' from users u where u.id = ${listings.publisherId})`,
       featured: sql<boolean>`exists (select 1 from ${listingBoosts} b where b.listing_id = ${listings.id} and b.starts_at <= ${now} and b.ends_at > ${now})`,
     })
     .from(listings)
@@ -64,7 +66,8 @@ export async function getListingForViewer(listingId: string, viewer: Viewer, dat
     .limit(1);
 
   const isOwner = viewer?.id === row?.listing.publisherId;
-  if (!row || (row.listing.status !== "published" && !isOwner && viewer?.role !== "admin")) {
+  const publicOk = row?.listing.status === "published" && row.publisherActive;
+  if (!row || (!publicOk && !isOwner && viewer?.role !== "admin")) {
     throw new AppError("not_found", "Annonce introuvable");
   }
   const l = row.listing;
@@ -132,7 +135,7 @@ export type UnlockResult = { phone: string; whatsappUrl: string | null; source: 
  */
 export async function unlockContact(userId: string, listingId: string, database: Db = db, now = new Date()): Promise<UnlockResult> {
   return database.transaction(async (tx) => {
-    const [l] = await tx.select().from(listings).where(eq(listings.id, listingId)).limit(1);
+    const [l] = await tx.select().from(listings).where(and(eq(listings.id, listingId), publisherActiveSql)).limit(1);
     if (!l || l.status !== "published") throw new AppError("not_found", "Annonce introuvable");
     const result = (source: UnlockResult["source"]): UnlockResult => ({
       phone: l.contactPhone,

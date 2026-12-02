@@ -41,7 +41,9 @@ export function ListingCard({ listing, locale }: { listing: PublicListingCard; l
           </>
         ) : (
           <>
-            <p className="font-sign text-[clamp(1.35rem,12.5cqi,2.3rem)]">{t(`types.${type}`)}</p>
+            <p className={t(`types.${type}`).length > 8 ? "font-sign-tight text-[clamp(1.2rem,11cqi,2.3rem)]" : "font-sign text-[clamp(1.35rem,12.5cqi,2.3rem)]"}>
+              {t(`types.${type}`)}
+            </p>
             {listing.bedrooms > 0 && type !== "room" && type !== "studio" && (
               <p className="mt-1 text-sm font-semibold opacity-80">{t("bedrooms", { count: listing.bedrooms })}</p>
             )}
@@ -49,7 +51,7 @@ export function ListingCard({ listing, locale }: { listing: PublicListingCard; l
         )}
         <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1.5">
           {listing.verified && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-forest-700 px-2.5 py-1 text-xs font-bold text-white">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-forest-700 shadow-sm ring-1 ring-forest-700/15">
               <ShieldIcon /> {t("verified")}
             </span>
           )}
