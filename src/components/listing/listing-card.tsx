@@ -28,10 +28,24 @@ export function ListingCard({ listing, locale }: { listing: PublicListingCard; l
       }`}
     >
       {listing.featured && <div aria-hidden className="taxi-stripe h-2" />}
-      <div className={`relative flex aspect-[16/10] flex-col justify-end p-4 ${TYPE_TONE[type]}`}>
-        <p className="font-sign text-[clamp(1.35rem,12.5cqi,2.3rem)]">{t(`types.${type}`)}</p>
-        {listing.bedrooms > 0 && type !== "room" && type !== "studio" && (
-          <p className="mt-1 text-sm font-semibold opacity-80">{t("bedrooms", { count: listing.bedrooms })}</p>
+      <div className={`relative flex aspect-[16/10] flex-col justify-end p-4 ${listing.coverKey ? "bg-forest-900 text-white" : TYPE_TONE[type]}`}>
+        {listing.coverKey ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- moderated WebP from our media route */}
+            <img src={`/api/media/${listing.coverKey}`} alt="" loading="lazy" decoding="async" width={640} height={400} className="absolute inset-0 size-full object-cover" />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 to-transparent" />
+            <p className="relative text-sm font-bold">
+              {t(`types.${type}`)}
+              {listing.bedrooms > 0 && type !== "room" && type !== "studio" && <> · {t("bedrooms", { count: listing.bedrooms })}</>}
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="font-sign text-[clamp(1.35rem,12.5cqi,2.3rem)]">{t(`types.${type}`)}</p>
+            {listing.bedrooms > 0 && type !== "room" && type !== "studio" && (
+              <p className="mt-1 text-sm font-semibold opacity-80">{t("bedrooms", { count: listing.bedrooms })}</p>
+            )}
+          </>
         )}
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {listing.featured && (

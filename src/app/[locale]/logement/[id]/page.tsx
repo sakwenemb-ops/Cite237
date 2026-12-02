@@ -83,19 +83,16 @@ async function ListingView({ params }: { params: PageProps<"/[locale]/logement/[
         ← {t("back")}
       </Link>
 
-      <div className={`relative mt-4 flex aspect-[16/10] flex-col justify-end overflow-hidden rounded-[var(--radius-panel)] p-6 sm:aspect-[21/8] sm:p-10 ${TYPE_TONE[type]}`}>
-        {listing.featured && <div aria-hidden className="taxi-stripe absolute inset-x-0 top-0 h-2.5" />}
-        <div className="absolute left-4 top-5 flex flex-wrap gap-2 sm:left-8 sm:top-7">
-          {listing.featured && <span className="rounded-full bg-taxi-400 px-3 py-1 text-sm font-bold text-ink">{tl("featured")}</span>}
-          {listing.verifiedAgent && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-sm font-bold text-forest-700">
-              <ShieldIcon /> {tl("verifiedAgent")}
-            </span>
-          )}
+      {listing.media.length > 0 ? (
+        <Gallery listing={listing} typeLabel={tl(`types.${type}` as "types.apartment")} featuredLabel={tl("featured")} verifiedLabel={tl("verifiedAgent")} />
+      ) : (
+        <div className={`relative mt-4 flex aspect-[16/10] flex-col justify-end overflow-hidden rounded-[var(--radius-panel)] p-6 sm:aspect-[21/8] sm:p-10 ${TYPE_TONE[type]}`}>
+          {listing.featured && <div aria-hidden className="taxi-stripe absolute inset-x-0 top-0 h-2.5" />}
+          <Badges listing={listing} featuredLabel={tl("featured")} verifiedLabel={tl("verifiedAgent")} />
+          <p className="font-sign text-[clamp(2.4rem,9vw,5.5rem)]">{tl(`types.${type}` as "types.apartment")}</p>
+          {showBedrooms && <p className="mt-1 text-lg font-semibold opacity-80">{tl("bedrooms", { count: listing.bedrooms })}</p>}
         </div>
-        <p className="font-sign text-[clamp(2.4rem,9vw,5.5rem)]">{tl(`types.${type}` as "types.apartment")}</p>
-        {showBedrooms && <p className="mt-1 text-lg font-semibold opacity-80">{tl("bedrooms", { count: listing.bedrooms })}</p>}
-      </div>
+      )}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-start">
         <article className="space-y-5">
@@ -234,5 +231,44 @@ async function ContactBox({ listing, viewerId, locale }: { listing: ListingDetai
       </ul>
       <p className="text-xs text-muted">{tc("secure")}</p>
     </section>
+  );
+}
+
+function Badges({ listing, featuredLabel, verifiedLabel }: { listing: ListingDetail; featuredLabel: string; verifiedLabel: string }) {
+  return (
+    <div className="absolute left-4 top-5 z-10 flex flex-wrap gap-2 sm:left-8 sm:top-7">
+      {listing.featured && <span className="rounded-full bg-taxi-400 px-3 py-1 text-sm font-bold text-ink">{featuredLabel}</span>}
+      {listing.verifiedAgent && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-sm font-bold text-forest-700">
+          <ShieldIcon /> {verifiedLabel}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Main photo + swipeable strip (native scroll-snap: no JS, light on low-end phones). */
+function Gallery({ listing, typeLabel, featuredLabel, verifiedLabel }: { listing: ListingDetail; typeLabel: string; featuredLabel: string; verifiedLabel: string }) {
+  return (
+    <div className="relative mt-4">
+      {listing.featured && <div aria-hidden className="taxi-stripe absolute inset-x-0 top-0 z-10 h-2.5 rounded-t-[var(--radius-panel)]" />}
+      <Badges listing={listing} featuredLabel={featuredLabel} verifiedLabel={verifiedLabel} />
+      <ul className="flex snap-x snap-mandatory gap-2 overflow-x-auto rounded-[var(--radius-panel)]" aria-label={typeLabel}>
+        {listing.media.map((m, i) => (
+          <li key={m.id} className="w-full shrink-0 snap-center sm:w-[85%] lg:w-[70%]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- moderated WebP from our media route */}
+            <img
+              src={`/api/media/${m.storageKey}`}
+              alt={`${typeLabel} — photo ${i + 1} / ${listing.media.length}`}
+              width={m.width ?? 1600}
+              height={m.height ?? 1200}
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+              className="aspect-[4/3] w-full rounded-[var(--radius-card)] bg-mist object-cover sm:aspect-[16/10]"
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

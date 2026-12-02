@@ -20,7 +20,8 @@ export function OnboardingForm({ defaultName }: { defaultName?: string }) {
   }, [state.redirectTo]);
 
   return (
-    <form action={action} className="space-y-7">
+    // Keyed on the returned values: React resets forms after an action, this restores what was typed.
+    <form key={JSON.stringify([state.fullName, state.role])} action={action} className="space-y-7">
       <input type="hidden" name="next" value={next} />
         <input type="hidden" name="locale" value={locale} />
       <div className="space-y-2">

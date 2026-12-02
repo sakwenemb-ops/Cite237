@@ -182,6 +182,9 @@ export const listingMedia = pgTable(
     storageKey: text("storage_key").notNull(),
     kind: text("kind").notNull(), // photo | video
     sortOrder: integer("sort_order").notNull().default(0),
+    width: integer("width"),
+    height: integer("height"),
+    bytes: integer("bytes"),
     /** OCR / moderation result — media stays hidden until "clean". */
     moderationStatus: moderationStatus("moderation_status").notNull().default("pending"),
     ocrText: text("ocr_text"),

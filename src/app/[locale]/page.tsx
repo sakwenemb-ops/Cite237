@@ -218,7 +218,7 @@ function OwnerCta() {
           <h2 className="font-sign text-[1.9rem] sm:text-[2.4rem]">{t("ownerTitle")}</h2>
           <p className="mt-2 max-w-[40ch] text-lg font-medium text-ink/80">{t("ownerText")}</p>
         </div>
-        <Link href="/tarifs" className={buttonClasses({ variant: "primary", size: "lg" })}>
+        <Link href="/mes-annonces/nouvelle" className={buttonClasses({ variant: "primary", size: "lg" })}>
           {t("ownerCta")}
         </Link>
       </div>

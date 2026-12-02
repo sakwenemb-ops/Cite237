@@ -101,3 +101,17 @@ test("dev SMS helper refuses non-Cameroonian numbers", async ({ request }) => {
   const res = await request.get("/api/dev/last-sms?to=+33612345678");
   expect(res.status()).toBe(404);
 });
+
+test("onboarding keeps the chosen role when the name is rejected", async ({ page }) => {
+  const phone = randomPhone();
+  await requestCode(page, phone);
+  await page.getByLabel("Code à 6 chiffres").fill(await readCode(page, phone));
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await page.waitForURL(/\/bienvenue/);
+  await page.getByLabel("Votre nom").fill("X"); // too short (bypasses minLength via JS-less server check below)
+  await page.getByLabel("Votre nom").evaluate((el: HTMLInputElement) => el.removeAttribute("minlength"));
+  await page.getByText("Je suis agent immobilier").click();
+  await page.getByRole("button", { name: "Terminer" }).click();
+  await expect(page.getByText("Entrez votre nom (2 à 80 caractères).")).toBeVisible();
+  await expect(page.getByRole("radio", { name: /Je suis agent immobilier/ })).toBeChecked();
+});

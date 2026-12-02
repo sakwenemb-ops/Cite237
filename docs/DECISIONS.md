@@ -67,3 +67,14 @@ next-intl with `localePrefix: "as-needed"` and localised paths (`/tarifs` ↔ `/
 - A credit isn't spent automatically after buying: the user taps "Voir le numéro (1 contact utilisé)", so it's always clear what was used.
 - Test mode: "Simuler la validation" only exists when `PAYMENT_PROVIDER=mock` outside production, or with `ALLOW_MOCK_PAYMENTS=true` (E2E only).
 - Login and sign-up end with a **full page load** to the destination: the browser otherwise reuses pages it cached while logged out (found by E2E). Logout uses `revalidatePath("/[locale]", "layout")`.
+
+## 018 — Publishing and photos (Phase 3b)
+- `/mes-annonces` dashboard (quota, status, cover, photo count; 30-day stats only with a plan that includes analytics), `/mes-annonces/nouvelle` form, `/mes-annonces/[id]` to manage photos, text, status and boosts.
+- **A listing needs at least one approved photo to go live.**
+- Photos: phones shrink them to ≤2000 px JPEG before upload (saves mobile data). The server then decodes them (never trusting the file name or type), accepts JPEG/PNG/WebP only, requires at least 400×300, applies the rotation flag, resizes to ≤1600 px, re-encodes as WebP q72 and **removes all metadata including GPS**. Max 12 photos (locked against parallel uploads) and 12 MB per upload.
+- Serving: `/api/media/...` is public and cached forever (immutable keys) only when the photo is moderated "clean" and the listing is published. Otherwise only the owner can see it, with no caching.
+- Storage: `StorageProvider` (local disk in dev, `.data/uploads`). Production needs an S3-compatible bucket (e.g. Cloudflare R2).
+- OCR: `OcrProvider` is currently `none`, so photos aren't scanned for phone numbers yet. **Choosing an OCR provider is a launch item.** The moderation path is implemented and tested with a fake OCR.
+- A house hunter can switch to landlord/agent from the publish page (one-way; staff roles untouched).
+- Forms re-mount from server-returned values after an error (React resets forms after actions, which would otherwise wipe selects and radios).
+- Unpublished/paused listing URLs render "Page introuvable" in a streamed page (status 200 + noindex), not a 404 status.

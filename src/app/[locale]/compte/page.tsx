@@ -44,8 +44,9 @@ async function Account() {
   if (!user!.onboarded) redirect({ href: "/bienvenue", locale });
   const u = user!;
 
-  const [t, format, balance, plan] = await Promise.all([
+  const [t, tNav, format, balance, plan] = await Promise.all([
     getTranslations("Auth"),
+    getTranslations("Nav"),
     getFormatter(),
     getContactBalance(u.id),
     getActivePlan(db, u.id),
@@ -89,6 +90,11 @@ async function Account() {
       </dl>
 
       <div className="flex flex-wrap gap-3">
+        {isPublisher && (
+          <Link href="/mes-annonces" className={buttonClasses({ variant: "primary" })}>
+            {tNav("myListings")}
+          </Link>
+        )}
         <Link href="/tarifs" className={buttonClasses({ variant: "gold" })}>
           {t("seePricing")}
         </Link>

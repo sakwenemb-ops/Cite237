@@ -33,7 +33,7 @@ export type ListingDetail = {
   publisherRole: "landlord" | "agent" | string;
   featured: boolean;
   verifiedAgent: boolean;
-  media: { id: string; storageKey: string; kind: string }[];
+  media: { id: string; storageKey: string; kind: string; width: number | null; height: number | null }[];
   contact:
     | { locked: true; reason: "login_required" | "payment_required"; maskedPhone: string }
     | { locked: false; phone: string; whatsappUrl: string | null };
@@ -83,7 +83,7 @@ export async function getListingForViewer(listingId: string, viewer: Viewer, dat
   });
 
   const media = await database
-    .select({ id: listingMedia.id, storageKey: listingMedia.storageKey, kind: listingMedia.kind })
+    .select({ id: listingMedia.id, storageKey: listingMedia.storageKey, kind: listingMedia.kind, width: listingMedia.width, height: listingMedia.height })
     .from(listingMedia)
     .where(and(eq(listingMedia.listingId, l.id), eq(listingMedia.moderationStatus, "clean")))
     .orderBy(asc(listingMedia.sortOrder));

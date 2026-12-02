@@ -42,7 +42,7 @@ export function SiteHeader() {
             <LanguageSwitcher />
           </Suspense>
           <span className="hidden md:block">
-            <Link href="/tarifs" className={buttonClasses({ variant: "gold" })}>
+            <Link href="/mes-annonces/nouvelle" className={buttonClasses({ variant: "gold" })}>
               {t("publish")}
             </Link>
           </span>

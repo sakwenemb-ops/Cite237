@@ -190,6 +190,8 @@ export type PublicListingCard = {
   neighbourhoodSlug: string;
   propertyType: string;
   bedrooms: number;
+  /** First moderated photo, if any. */
+  coverKey: string | null;
   featured: boolean;
   verifiedAgent: boolean;
   publishedAt: Date | null;
@@ -219,6 +221,7 @@ export async function searchListings(
       neighbourhoodSlug: neighbourhoods.slug,
       propertyType: sql<string>`p.type`,
       bedrooms: sql<number>`p.bedrooms`.mapWith(Number),
+      coverKey: sql<string | null>`(select storage_key from ${listingMedia} m where m.listing_id = ${listings.id} and m.moderation_status = 'clean' order by m.sort_order, m.created_at limit 1)`,
       featured,
       publishedAt: listings.publishedAt,
       publisherId: listings.publisherId,

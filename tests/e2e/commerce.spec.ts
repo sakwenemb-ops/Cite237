@@ -16,7 +16,7 @@ test("visitors see every detail except the owner's number, which never reaches t
 });
 
 test("listing cards open the listing page", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?quartier=simbock"); // independent of how many listings other tests created
   await page.getByRole("link", { name: /Studio neuf à Simbock/ }).click();
   await expect(page).toHaveURL(/\/logement\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Simbock");

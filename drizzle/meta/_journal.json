@@ -15,6 +15,13 @@
       "when": 1796210784129,
       "tag": "0001_auth_otp",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796213607483,
+      "tag": "0002_media_dimensions",
+      "breakpoints": true
     }
   ]
 }
