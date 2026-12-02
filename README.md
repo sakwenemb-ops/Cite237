@@ -13,4 +13,4 @@ pnpm dev
 
 ## Checks
 `pnpm check` runs typecheck → lint → unit tests → production build. `pnpm test:e2e` runs browser tests.
-See `docs/PLAN.md` and `docs/DECISIONS.md` for stack decisions.
+Start with `CLAUDE.md`, then `docs/` (PRODUCT, PLAN, MONETIZATION, DECISIONS) for stack decisions.
