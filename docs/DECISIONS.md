@@ -24,3 +24,15 @@ Not yet confirmed by the product owner; reasonable defaults chosen:
 
 ## 007 — Payment aggregator decided before Phase 7
 Phases 1–6 use the mock payment provider. A licensed aggregator supporting MTN MoMo + Orange Money collections, delayed payouts and refunds will be chosen (and legally checked) before Phase 7.
+
+## 008 — Freemium hybrid monetization (supersedes 006's fee model)
+Requested by the product owner: keep prices low at launch, with each user type paying through a cheap subscription-style product: Hunter Pass (tenants), Landlord Plus (landlords), Pro Agent (agents), plus one-off boosts and single contact credits. Free: browsing and 2 live listings. Details and prices: `docs/MONETIZATION.md`. Protected payments (Phase 7) remain an optional, separate feature.
+
+## 009 — Payment webhooks are signals, never sources of truth
+Every webhook triggers a status re-read from the aggregator with our credentials; amount, currency and reference must match the stored price snapshot before anything is granted. Entitlement rows carry a UNIQUE payment id, and terminal payment statuses never change.
+
+## 010 — "Verified agent" is computed, not a role
+Badge = agent role + approved KYC + active plan with `verifiedBadge`. Expires automatically with the subscription.
+
+## 011 — Listing contact number must be the publisher's own verified number
+Prevents routing tenants to unverified third-party lines and makes OTP verification the anchor of trust.

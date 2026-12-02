@@ -207,6 +207,10 @@ Mock adapters run the full app locally. The mock payment provider can simulate s
 | 8 | Admin dashboard | Queues, ledger view, metrics, settings |
 | 9 | Hardening & launch | Security, performance, accessibility review, deployment, backups |
 
-## 10. Decisions needing your input
+## 10. Monetization
+
+Freemium hybrid model (boosts, contact unlock passes, subscriptions) is implemented. See `docs/MONETIZATION.md`.
+
+## 11. Decisions needing your input
 
 Recorded in `docs/DECISIONS.md` (005–007): launch city Yaoundé; 3% tenant fee; free viewings; 7-day auto-release; aggregator chosen before Phase 7.

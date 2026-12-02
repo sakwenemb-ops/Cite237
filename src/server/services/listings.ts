@@ -1,0 +1,276 @@
+import { and, count, eq, gt, gte, inArray, ne, sql } from "drizzle-orm";
+import { db, type Db, type DbOrTx } from "@/server/db";
+import {
+  contactViolations,
+  listingBoosts,
+  listingEvents,
+  listingMedia,
+  listings,
+  neighbourhoods,
+  users,
+} from "@/server/db/schema";
+import { checkForContactDetails, type GuardFinding } from "@/server/domain/contact-guard";
+import { canPublishAnother, isVerifiedAgent, maxActiveListings } from "@/server/domain/entitlements";
+import { AppError } from "@/server/errors";
+import { normalizeCameroonMobile } from "@/lib/phone";
+import { getActivePlan } from "./plans";
+import { getSetting } from "./settings";
+
+export type ListingInput = {
+  propertyId: string;
+  title: string;
+  description: string;
+  rentMonthly: number;
+  contactPhone: string;
+  contactWhatsapp?: string | null;
+};
+
+/** Live listings count against the quota (pending review counts too, so it can't be gamed). */
+const LIVE_STATUSES = ["published", "pending_review"] as const;
+
+async function recordViolations(
+  database: DbOrTx,
+  userId: string,
+  listingId: string | null,
+  field: string,
+  findings: GuardFinding[],
+  action: "blocked" | "flagged_for_review",
+) {
+  if (!findings.length) return;
+  await database.insert(contactViolations).values(
+    findings.map((f) => ({ userId, listingId, field, rule: f.rule, excerpt: f.excerpt, action })),
+  );
+  if (action === "blocked") {
+    await database
+      .update(users)
+      .set({ bypassStrikes: sql`${users.bypassStrikes} + 1` })
+      .where(eq(users.id, userId));
+  }
+}
+
+/** Throws (and records a strike) when title/description contain contact details. */
+async function guardText(database: DbOrTx, userId: string, listingId: string | null, fields: Record<string, string>) {
+  let needsReview = false;
+  for (const [field, value] of Object.entries(fields)) {
+    const r = checkForContactDetails(value);
+    if (!r.ok) {
+      await recordViolations(database, userId, listingId, field, r.findings.filter((f) => f.severity === "block"), "blocked");
+      throw new AppError(
+        "contact_details_in_listing",
+        "Retirez les numéros, liens WhatsApp ou e-mails : les coordonnées s'affichent via le bouton Contacter.",
+        { field, rules: [...new Set(r.findings.map((f) => f.rule))] },
+      );
+    }
+    if (r.needsReview) {
+      needsReview = true;
+      await recordViolations(database, userId, listingId, field, r.findings, "flagged_for_review");
+    }
+  }
+  return { needsReview };
+}
+
+export async function createListing(userId: string, input: ListingInput, database: Db = db) {
+  const [user] = await database.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!user || (user.role !== "landlord" && user.role !== "agent")) {
+    throw new AppError("forbidden", "Seuls les propriétaires et agents peuvent publier");
+  }
+  if (input.title.length < 10 || input.title.length > 120) throw new AppError("invalid_input", "Titre: 10 à 120 caractères");
+  if (!Number.isInteger(input.rentMonthly) || input.rentMonthly <= 0) throw new AppError("invalid_input", "Loyer invalide");
+
+  // The contact number must be the publisher's own OTP-verified number:
+  // no listing can route tenants to an unverified or third-party line.
+  const phone = normalizeCameroonMobile(input.contactPhone);
+  if (!phone || phone !== user.phone || !user.phoneVerifiedAt) {
+    throw new AppError("invalid_input", "Le numéro de contact doit être votre numéro vérifié");
+  }
+  const whatsapp = input.contactWhatsapp ? normalizeCameroonMobile(input.contactWhatsapp) : null;
+  if (input.contactWhatsapp && whatsapp !== phone) {
+    throw new AppError("invalid_input", "Le WhatsApp doit être votre numéro vérifié");
+  }
+
+  await guardText(database, userId, null, { title: input.title, description: input.description });
+
+  const [row] = await database
+    .insert(listings)
+    .values({
+      propertyId: input.propertyId,
+      publisherId: userId,
+      title: input.title.trim(),
+      description: input.description.trim(),
+      rentMonthly: input.rentMonthly,
+      contactPhone: phone,
+      contactWhatsapp: whatsapp,
+      status: "draft",
+    })
+    .returning();
+  return row;
+}
+
+export async function updateListingText(
+  userId: string,
+  listingId: string,
+  patch: { title?: string; description?: string },
+  database: Db = db,
+) {
+  const [listing] = await database.select().from(listings).where(eq(listings.id, listingId)).limit(1);
+  if (!listing || listing.publisherId !== userId) throw new AppError("not_found", "Annonce introuvable");
+  const fields: Record<string, string> = {};
+  if (patch.title !== undefined) fields.title = patch.title;
+  if (patch.description !== undefined) fields.description = patch.description;
+  await guardText(database, userId, listingId, fields);
+  const [row] = await database.update(listings).set(fields).where(eq(listings.id, listingId)).returning();
+  return row;
+}
+
+/**
+ * Enforces the freemium quota (2 free live listings, more with a plan) and
+ * routes repeat offenders' listings to manual review instead of going live.
+ */
+export async function publishListing(userId: string, listingId: string, database: Db = db, now = new Date()) {
+  return database.transaction(async (tx) => {
+    // Serialise publishes per user so two parallel requests can't both take the last free slot.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
+
+    const [listing] = await tx.select().from(listings).where(eq(listings.id, listingId)).for("update");
+    if (!listing || listing.publisherId !== userId) throw new AppError("not_found", "Annonce introuvable");
+    if (listing.status === "published" || listing.status === "pending_review") return listing;
+    if (listing.status === "blocked") throw new AppError("forbidden", "Annonce bloquée par la modération");
+
+    const [user] = await tx.select().from(users).where(eq(users.id, userId));
+    const plan = await getActivePlan(tx, userId, now);
+    const freeLimit = await getSetting(tx, "freeListingLimit");
+    const limit = maxActiveListings(plan?.features ?? null, freeLimit);
+    const [{ live }] = await tx
+      .select({ live: count() })
+      .from(listings)
+      .where(and(eq(listings.publisherId, userId), inArray(listings.status, [...LIVE_STATUSES]), ne(listings.id, listingId)));
+
+    if (!canPublishAnother(live, limit)) {
+      throw new AppError("listing_limit_reached", `Limite de ${limit} annonces actives atteinte. Passez à un forfait.`, {
+        limit,
+        upgrade: user.role === "agent" ? "PRO_AGENT_MONTHLY" : "LANDLORD_PLUS_MONTHLY",
+      });
+    }
+
+    const strikesLimit = await getSetting(tx, "bypassStrikesBeforeReview");
+    const status = user.bypassStrikes >= strikesLimit ? "pending_review" : "published";
+    const [row] = await tx
+      .update(listings)
+      .set({ status, publishedAt: status === "published" ? now : null })
+      .where(eq(listings.id, listingId))
+      .returning();
+    return row;
+  });
+}
+
+/** Called by the OCR job: hides photos that show a phone number and adds a strike. */
+export async function moderateMediaText(mediaId: string, ocrText: string, database: Db = db) {
+  const [media] = await database
+    .select({ id: listingMedia.id, listingId: listingMedia.listingId, publisherId: listings.publisherId })
+    .from(listingMedia)
+    .innerJoin(listings, eq(listings.id, listingMedia.listingId))
+    .where(eq(listingMedia.id, mediaId));
+  if (!media) throw new AppError("not_found", "Média introuvable");
+  const r = checkForContactDetails(ocrText);
+  const status = !r.ok ? "rejected" : r.needsReview ? "flagged" : "clean";
+  await database.update(listingMedia).set({ moderationStatus: status, ocrText }).where(eq(listingMedia.id, mediaId));
+  if (!r.ok) {
+    await recordViolations(database, media.publisherId, media.listingId, `media:${mediaId}`, r.findings.filter((f) => f.severity === "block"), "blocked");
+  }
+  return status;
+}
+
+/* ───────────── Public search: featured first, never any contact field ───────────── */
+
+export type PublicListingCard = {
+  id: string;
+  title: string;
+  rentMonthly: number;
+  neighbourhood: string;
+  featured: boolean;
+  verifiedAgent: boolean;
+  publishedAt: Date | null;
+};
+
+/**
+ * Featured (actively boosted) listings are pinned on top of each neighbourhood's results.
+ * Among featured listings the order rotates daily so every paying publisher gets top slots.
+ */
+export async function searchListings(
+  opts: { neighbourhoodId?: string; cityId?: string; limit?: number; offset?: number; now?: Date },
+  database: Db = db,
+): Promise<PublicListingCard[]> {
+  const now = opts.now ?? new Date();
+  const conditions = [eq(listings.status, "published")];
+  if (opts.neighbourhoodId) conditions.push(eq(neighbourhoods.id, opts.neighbourhoodId));
+  if (opts.cityId) conditions.push(eq(neighbourhoods.cityId, opts.cityId));
+
+  const featured = sql<boolean>`exists (select 1 from ${listingBoosts} b where b.listing_id = ${listings.id} and b.starts_at <= ${now} and b.ends_at > ${now})`;
+
+  const rows = await database
+    .select({
+      id: listings.id,
+      title: listings.title,
+      rentMonthly: listings.rentMonthly,
+      neighbourhood: neighbourhoods.name,
+      featured,
+      publishedAt: listings.publishedAt,
+      publisherId: listings.publisherId,
+    })
+    .from(listings)
+    .innerJoin(sql`properties p`, sql`p.id = ${listings.propertyId}`)
+    .innerJoin(neighbourhoods, sql`${neighbourhoods.id} = p.neighbourhood_id`)
+    .where(and(...conditions))
+    .orderBy(
+      sql`${featured} desc`,
+      sql`case when ${featured} then md5(${listings.id}::text || ${now.toISOString().slice(0, 10)}) end`,
+      sql`${listings.publishedAt} desc nulls last`,
+    )
+    .limit(Math.min(opts.limit ?? 20, 50))
+    .offset(opts.offset ?? 0);
+
+  const badges = await verifiedAgentIds(database, [...new Set(rows.map((r) => r.publisherId))], now);
+  return rows.map(({ publisherId, ...r }) => ({ ...r, featured: Boolean(r.featured), verifiedAgent: badges.has(publisherId) }));
+}
+
+/** Homepage carousel: only boosted listings. */
+export async function featuredListings(opts: { cityId?: string; limit?: number; now?: Date } = {}, database: Db = db) {
+  const all = await searchListings({ cityId: opts.cityId, limit: opts.limit ?? 12, now: opts.now }, database);
+  return all.filter((l) => l.featured);
+}
+
+export async function verifiedAgentIds(database: DbOrTx, userIds: string[], now = new Date()): Promise<Set<string>> {
+  const result = new Set<string>();
+  if (!userIds.length) return result;
+  const agents = await database
+    .select({ id: users.id, role: users.role, kycStatus: users.kycStatus })
+    .from(users)
+    .where(and(inArray(users.id, userIds), eq(users.role, "agent"), eq(users.kycStatus, "approved")));
+  for (const a of agents) {
+    const plan = await getActivePlan(database, a.id, now);
+    if (isVerifiedAgent({ role: a.role, kycStatus: a.kycStatus, activePlan: plan?.features ?? null })) result.add(a.id);
+  }
+  return result;
+}
+
+/* ───────────── Pro analytics ───────────── */
+
+export async function getListingAnalytics(userId: string, database: Db = db, now = new Date()) {
+  const plan = await getActivePlan(database, userId, now);
+  if (!plan?.features.analytics) {
+    throw new AppError("payment_required", "Les statistiques sont incluses dans les forfaits Propriétaire Plus et Agent Pro");
+  }
+  const since = new Date(now.getTime() - 30 * 86_400_000);
+  return database
+    .select({
+      listingId: listings.id,
+      title: listings.title,
+      views: sql<number>`count(*) filter (where ${listingEvents.type} = 'view')`.mapWith(Number),
+      unlocks: sql<number>`count(*) filter (where ${listingEvents.type} = 'contact_unlock')`.mapWith(Number),
+      whatsappClicks: sql<number>`count(*) filter (where ${listingEvents.type} = 'whatsapp_click')`.mapWith(Number),
+    })
+    .from(listings)
+    .leftJoin(listingEvents, and(eq(listingEvents.listingId, listings.id), gte(listingEvents.createdAt, since)))
+    .where(and(eq(listings.publisherId, userId), gt(listings.createdAt, new Date(0))))
+    .groupBy(listings.id, listings.title);
+}
