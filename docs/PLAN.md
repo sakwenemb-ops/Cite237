@@ -209,4 +209,4 @@ Mock adapters run the full app locally. The mock payment provider can simulate s
 
 ## 10. Decisions needing your input
 
-See the questions asked in chat; answers will be recorded in `docs/DECISIONS.md`.
+Recorded in `docs/DECISIONS.md` (005–007): launch city Yaoundé; 3% tenant fee; free viewings; 7-day auto-release; aggregator chosen before Phase 7.
