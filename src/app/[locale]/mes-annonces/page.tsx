@@ -62,15 +62,15 @@ async function Dashboard({ params }: { params: PageProps<"/[locale]/mes-annonces
       {data.items.length === 0 ? (
         <p className="rounded-[var(--radius-card)] bg-mist p-6 text-muted">{t("empty")}</p>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
           {data.items.map((l) => (
-            <li key={l.id} className="flex gap-4 rounded-[var(--radius-card)] bg-white p-3 ring-1 ring-line">
+            <li key={l.id} className="flex min-w-0 gap-4 rounded-[var(--radius-card)] bg-white p-3 ring-1 ring-line">
               <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-[var(--radius-control)] bg-forest-50 sm:size-28">
                 {l.coverKey ? (
                   // eslint-disable-next-line @next/next/no-img-element -- served by our own media route
                   <img src={`/api/media/${l.coverKey}`} alt="" width={112} height={112} loading="lazy" className="size-full object-cover" />
                 ) : (
-                  <span className="font-sign text-sm text-forest-700">{tl(`types.${l.propertyType}` as "types.apartment")}</span>
+                  <span className="px-1 text-center font-sign text-[0.7rem] leading-tight text-forest-700 [overflow-wrap:anywhere]">{tl(`types.${l.propertyType}` as "types.apartment")}</span>
                 )}
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -78,7 +78,7 @@ async function Dashboard({ params }: { params: PageProps<"/[locale]/mes-annonces
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${STATUS_TONE[l.status] ?? "bg-mist text-ink"}`}>{t(`status.${l.status}` as "status.draft")}</span>
                   {l.featuredUntil && <span className="rounded-full bg-taxi-400 px-2.5 py-0.5 text-xs font-bold text-ink">{t("featuredUntil", { date: date(l.featuredUntil) })}</span>}
                 </div>
-                <h2 className="truncate font-bold text-ink">{l.title}</h2>
+                <h2 className="line-clamp-2 font-bold text-ink">{l.title}</h2>
                 <p className="text-sm text-muted">
                   {formatXAF(l.rentMonthly, locale)} {tl("perMonth")} · {l.neighbourhood} · {t("photos", { count: l.photoCount })}
                 </p>

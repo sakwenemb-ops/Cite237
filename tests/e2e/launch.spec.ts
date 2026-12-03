@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { completeLogin, freshIp } from "./helpers";
+import { completeLogin, demoListingId, freshIp, testDb } from "./helpers";
 
 test("security headers are sent on every page", async ({ request }) => {
   const res = await request.get("/");
@@ -63,4 +63,33 @@ test("the login code arrives on WhatsApp, with an SMS option", async ({ page, co
   await page.getByLabel("Code à 6 chiffres").fill(msg.code);
   await page.getByRole("button", { name: "Se connecter" }).click();
   await page.waitForURL(/\/bienvenue/);
+});
+
+test("no page scrolls sideways on a small phone", async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const id = await demoListingId("Bastos");
+  const wide: string[] = [];
+  const check = async (path: string) => {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    const w = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (w > 360) wide.push(`${path} (${w}px)`);
+  };
+  for (const p of ["/", "/recherche", `/logement/${id}`, "/tarifs", "/connexion", "/conditions"]) await check(p);
+
+  // A landlord with a long listing title (the dashboard card used to overflow).
+  await freshIp(context);
+  await page.goto("/connexion");
+  const phone = await completeLogin(page, { name: "Hélène Owona", role: "landlord" });
+  const db = testDb();
+  const { rows: [owner] } = await db.query("select id from users where phone = $1", [`+237${phone}`]);
+  const { rows: [hood] } = await db.query("select id from neighbourhoods where slug = 'essos'");
+  const { rows: [prop] } = await db.query("insert into properties (owner_id, neighbourhood_id, type, bedrooms) values ($1, $2, 'apartment', 2) returning id", [owner.id, hood.id]);
+  await db.query(
+    `insert into listings (property_id, publisher_id, title, description, rent_monthly, contact_phone, contact_whatsapp, status)
+     values ($1, $2, 'Appartement 2 chambres très lumineux et spacieux à Essos', 'Description suffisante.', 95000, $3, $3, 'draft')`,
+    [prop.id, owner.id, `+237${phone}`],
+  );
+  for (const p of ["/mes-annonces", "/mes-annonces/nouvelle", "/compte", "/mes-visites", "/en"]) await check(p);
+  expect(wide).toEqual([]);
 });
