@@ -4,9 +4,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { updateDetailsAction, type FormState } from "@/server/actions/publisher";
+import { lifeDefaultsFromForm, type LifeDefaults } from "./life-defaults";
+import { LifeFields } from "./life-fields";
 import { FormError, ListingTextFields } from "./text-fields";
 
-export function DetailsForm(props: { listingId: string; title: string; description: string; rent: number; whatsapp: boolean }) {
+export function DetailsForm(props: { listingId: string; title: string; description: string; rent: number; whatsapp: boolean; life: LifeDefaults; isAgent: boolean }) {
   const t = useTranslations("Publisher");
   const locale = useLocale();
   const [state, action, pending] = useActionState<FormState, FormData>(updateDetailsAction, {});
@@ -23,6 +25,7 @@ export function DetailsForm(props: { listingId: string; title: string; descripti
           whatsapp: state.values ? state.values.whatsapp === "on" : props.whatsapp,
         }}
       />
+      <LifeFields key={JSON.stringify([props.life, state.values])} isAgent={props.isAgent} defaults={state.values ? lifeDefaultsFromForm(state.values) : props.life} />
       <FormError code={state.error} />
       {state.ok && <p role="status" className="text-sm font-semibold text-forest-500">{t("saved")}</p>}
       <button type="submit" disabled={pending} className={buttonClasses({ variant: "secondary" })}>

@@ -1,4 +1,5 @@
 /** Search filters: parsed from the URL (shareable on WhatsApp) and turned back into a URL. Pure, unit-tested. */
+import { MAX_ADVANCE_STEPS } from "./listing-details";
 
 export const SEARCH_TYPES = ["room", "studio", "apartment", "house", "duplex", "shop"] as const;
 export type SearchType = (typeof SEARCH_TYPES)[number];
@@ -18,6 +19,11 @@ export type SearchFilters = {
   maxRent?: number;
   minBedrooms?: number;
   verifiedOnly: boolean;
+  /** Move-in and everyday-life filters (DECISIONS 027). */
+  maxAdvance?: number;
+  waterOk: boolean;
+  ownMeter: boolean;
+  paved: boolean;
   sort: Sort;
   page: number;
 };
@@ -48,6 +54,10 @@ export function parseSearchParams(raw: Raw): SearchFilters {
     maxRent,
     minBedrooms: int(first(raw.chambres), 1, MAX_BEDROOMS_FILTER),
     verifiedOnly: first(raw.verifiee) === "1",
+    maxAdvance: (MAX_ADVANCE_STEPS as readonly number[]).includes(Number(first(raw.avance_max))) ? Number(first(raw.avance_max)) : undefined,
+    waterOk: first(raw.eau) === "1",
+    ownMeter: first(raw.compteur) === "1",
+    paved: first(raw.bitume) === "1",
     sort: (SORTS as readonly string[]).includes(sortRaw ?? "") ? (sortRaw as Sort) : "recent",
     page: int(first(raw.page), 1, MAX_PAGE) ?? 1,
   };
@@ -62,6 +72,10 @@ export function toSearchQuery(f: Partial<SearchFilters>): Record<string, string>
   if (f.maxRent) q.prix_max = String(f.maxRent);
   if (f.minBedrooms) q.chambres = String(f.minBedrooms);
   if (f.verifiedOnly) q.verifiee = "1";
+  if (f.maxAdvance) q.avance_max = String(f.maxAdvance);
+  if (f.waterOk) q.eau = "1";
+  if (f.ownMeter) q.compteur = "1";
+  if (f.paved) q.bitume = "1";
   if (f.sort && f.sort !== "recent") q.tri = f.sort;
   if (f.page && f.page > 1) q.page = String(f.page);
   return q;
@@ -69,7 +83,7 @@ export function toSearchQuery(f: Partial<SearchFilters>): Record<string, string>
 
 export function activeFilterCount(f: SearchFilters): number {
   // Same number as the removable chips shown above the results (each type is its own chip).
-  return [f.neighbourhood, f.minRent, f.maxRent, f.minBedrooms, f.verifiedOnly].filter(Boolean).length + f.types.length;
+  return [f.neighbourhood, f.minRent, f.maxRent, f.minBedrooms, f.verifiedOnly, f.maxAdvance, f.waterOk, f.ownMeter, f.paved].filter(Boolean).length + f.types.length;
 }
 
 export function pageCount(total: number): number {

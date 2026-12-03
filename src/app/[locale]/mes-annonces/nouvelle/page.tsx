@@ -29,5 +29,5 @@ async function Wizard({ params }: { params: PageProps<"/[locale]/mes-annonces/no
   if (!isPublisher(user)) return <NotPublisher locale={locale} />;
   const d = user.phone.replace(/^\+237/, "");
   const phoneDisplay = `+237 ${d[0]} ${d.slice(1, 3)} ${d.slice(3, 5)} ${d.slice(5, 7)} ${d.slice(7, 9)}`;
-  return <ListingWizard neighbourhoods={await yaoundeNeighbourhoods()} phoneDisplay={phoneDisplay} />;
+  return <ListingWizard neighbourhoods={await yaoundeNeighbourhoods()} phoneDisplay={phoneDisplay} isAgent={user.role === "agent"} />;
 }

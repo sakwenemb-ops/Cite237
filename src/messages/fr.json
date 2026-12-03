@@ -18,7 +18,8 @@
     "admin": "Administration",
     "myVisits": "Mes visites",
     "identity": "Vérification d'identité",
-    "deleteAccount": "Supprimer mon compte"
+    "deleteAccount": "Supprimer mon compte",
+    "favorites": "Mes favoris"
   },
   "Home": {
     "heroTitle": "Votre prochain chez‑vous à Yaoundé.",
@@ -335,7 +336,8 @@
       "unsupported_format": "Format non pris en charge (JPEG, PNG ou WebP).",
       "corrupt": "Ce fichier n'est pas une image valide.",
       "too_many_photos": "12 photos maximum.",
-      "generic": "Une erreur est survenue. Réessayez."
+      "generic": "Une erreur est survenue. Réessayez.",
+      "invalid_terms": "Indiquez l'avance et la caution."
     },
     "payToPublish": "Payer 1 000 FCFA et publier",
     "payToPublishHint": "Paiement unique pour cette annonce, par MTN ou Orange Money. Elle passe en ligne dès le paiement confirmé (avec au moins une photo).",
@@ -461,7 +463,15 @@
     "pagination": "Pages de résultats",
     "prev": "Précédent",
     "next": "Suivant",
-    "pageOf": "Page {page} sur {pages}"
+    "pageOf": "Page {page} sur {pages}",
+    "lifeFilters": "Conditions et confort",
+    "maxAdvance": "Avance maximum",
+    "anyAdvance": "Peu importe",
+    "maxAdvanceN": "{count, plural, one {# mois max} other {# mois max}}",
+    "waterOk": "Eau garantie (courante ou forage)",
+    "ownMeter": "Compteur électrique à soi",
+    "paved": "Route bitumée",
+    "chipAdvance": "Avance ≤ {count} mois"
   },
   "Admin": {
     "title": "Administration",
@@ -796,5 +806,71 @@
       "generic": "Ça n'a pas marché. Réessayez."
     },
     "done": "Votre compte a été supprimé."
+  },
+  "Details": {
+    "termsTitle": "Conditions d'entrée",
+    "termsHint": "Ce que le locataire paie avant d'entrer. C'est la première question des chercheurs : soyez précis.",
+    "advance": "Avance (mois de loyer)",
+    "advanceNone": "Pas d'avance (mois par mois)",
+    "deposit": "Caution",
+    "agentFee": "Commission d'agence",
+    "months": "{count, plural, one {# mois} other {# mois}}",
+    "none": "Aucune",
+    "choose": "Choisir…",
+    "totalLabel": "Total à payer à l'entrée :",
+    "totalPending": "Indiquez le loyer, l'avance et la caution pour voir le total à l'entrée.",
+    "lifeTitle": "Au quotidien",
+    "lifeHint": "Facultatif, mais les annonces complètes reçoivent plus de contacts.",
+    "water": "Eau",
+    "power": "Électricité",
+    "road": "Accès",
+    "waterValues": {
+      "running": "Eau courante (Camwater)",
+      "borehole": "Forage",
+      "tank": "Citerne ou puits"
+    },
+    "powerValues": {
+      "own_prepaid": "Compteur prépayé à soi",
+      "own_meter": "Compteur à soi",
+      "shared": "Compteur partagé"
+    },
+    "roadValues": {
+      "paved": "Route bitumée",
+      "dirt": "Piste praticable toute l'année",
+      "dirt_rainy": "Piste difficile en saison des pluies"
+    },
+    "extras": "Équipements",
+    "generator": "Groupe électrogène",
+    "gated": "Clôturé avec portail",
+    "guard": "Gardien",
+    "taxi": "À pied jusqu'aux taxis",
+    "taxiMinutes": "{count} min à pied",
+    "taxiFar": "20 min ou plus",
+    "notSaid": "Non précisé",
+    "moveInTitle": "Total à l'entrée",
+    "advanceLine": "Avance : {months}",
+    "advanceLineNone": "Premier mois de loyer",
+    "depositLine": "Caution : {months}",
+    "agentFeeLine": "Commission d'agence : {months}",
+    "askOwner": "Conditions d'entrée non précisées : demandez l'avance et la caution avant la visite.",
+    "moveInHint": "À payer au propriétaire ou à l'agent, jamais à Cite237. Ne payez rien avant d'avoir visité."
+  },
+  "Share": {
+    "whatsapp": "Partager sur WhatsApp",
+    "share": "Partager",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "message": "Regarde ce logement sur Cite237 : {title}, {price} par mois à {hood}."
+  },
+  "Favorites": {
+    "save": "Ajouter aux favoris",
+    "saved": "Dans vos favoris",
+    "title": "Mes favoris",
+    "empty": "Aucun favori pour l'instant. Touchez « Ajouter aux favoris » sur une annonce pour la retrouver ici.",
+    "browse": "Parcourir les annonces",
+    "unavailable": "Plus disponible",
+    "unavailableHint": "Louée ou retirée par le propriétaire.",
+    "remove": "Retirer",
+    "count": "{count, plural, =0 {Aucun favori} one {# favori} other {# favoris}}"
   }
 }

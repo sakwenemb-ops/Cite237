@@ -89,7 +89,7 @@ test("owner offers a time → house hunter books → owner confirms on WhatsApp 
 
 test("without the owner's number, booking asks to see it first; logged out asks to log in", async ({ page, context }) => {
   await freshIp(context);
-  const { rows: [l] } = await testDb().query("select id from listings where status = 'published' order by created_at limit 1");
+  const { rows: [l] } = await testDb().query("select l.id from listings l join users u on u.id = l.publisher_id and u.status = 'active' where l.status = 'published' order by l.created_at limit 1");
   await page.goto(`/logement/${l.id}`);
   await expect(page.getByRole("region", { name: "Visiter ce logement" }).getByText("Connectez-vous pour réserver une visite gratuite.")).toBeVisible();
   await page.goto("/connexion");

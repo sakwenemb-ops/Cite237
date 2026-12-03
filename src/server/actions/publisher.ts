@@ -17,6 +17,7 @@ import {
   type StatusAction,
 } from "@/server/services/publishing";
 import { reportError } from "@/server/observability";
+import { parseListingDetails } from "@/server/domain/listing-details";
 
 function formLocale(form: FormData): "fr" | "en" {
   const l = String(form.get("locale") ?? "");
@@ -26,7 +27,7 @@ function formLocale(form: FormData): "fr" | "en" {
 const UUID = /^[0-9a-f-]{36}$/i;
 const KNOWN = new Set([
   "invalid_title", "invalid_description", "invalid_rent", "invalid_type", "invalid_bedrooms", "invalid_neighbourhood",
-  "contact_details_in_listing", "photo_required", "listing_limit_reached", "invalid_transition",
+  "contact_details_in_listing", "photo_required", "listing_limit_reached", "invalid_transition", "invalid_terms",
 ]);
 
 function errorKey(err: unknown): string {
@@ -47,6 +48,10 @@ async function requireLogin(locale: "fr" | "en") {
 export type FormState = { error?: string; ok?: boolean; values?: Record<string, string> };
 
 const values = (form: FormData) => Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
+const details = (form: FormData) => parseListingDetails((k) => {
+  const v = form.get(k);
+  return typeof v === "string" ? v : undefined;
+});
 const int = (v: FormDataEntryValue | null) => Number.parseInt(String(v ?? "").replace(/[\s.]/g, ""), 10);
 
 export async function createDraftAction(_prev: FormState, form: FormData): Promise<FormState> {
@@ -63,6 +68,7 @@ export async function createDraftAction(_prev: FormState, form: FormData): Promi
       description: String(form.get("description") ?? ""),
       rentMonthly: int(form.get("rent")),
       whatsapp: form.get("whatsapp") === "on",
+      details: details(form),
     });
     id = l.id;
   } catch (err) {
@@ -82,6 +88,7 @@ export async function updateDetailsAction(_prev: FormState, form: FormData): Pro
       description: String(form.get("description") ?? ""),
       rentMonthly: int(form.get("rent")),
       whatsapp: form.get("whatsapp") === "on",
+      details: details(form),
     });
   } catch (err) {
     return { error: errorKey(err), values: values(form) };

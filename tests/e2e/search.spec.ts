@@ -3,7 +3,7 @@ import { testDb } from "./helpers";
 
 async function makeListing(title: string, rent: number, verified: boolean) {
   const db = testDb();
-  const { rows: [owner] } = await db.query("select publisher_id as id from listings where status = 'published' order by created_at limit 1");
+  const { rows: [owner] } = await db.query("select l.publisher_id as id from listings l join users u on u.id = l.publisher_id and u.status = 'active' where l.status = 'published' order by l.created_at limit 1");
   const { rows: [hood] } = await db.query("select id from neighbourhoods where slug = 'nkolbisson'");
   const { rows: [prop] } = await db.query("insert into properties (owner_id, neighbourhood_id, type, bedrooms) values ($1, $2, 'duplex', 4) returning id", [owner.id, hood.id]);
   await db.query(

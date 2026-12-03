@@ -18,7 +18,8 @@
     "admin": "Admin",
     "myVisits": "My visits",
     "identity": "Identity check",
-    "deleteAccount": "Delete my account"
+    "deleteAccount": "Delete my account",
+    "favorites": "My favourites"
   },
   "Home": {
     "heroTitle": "Your next home in Yaoundé.",
@@ -335,7 +336,8 @@
       "unsupported_format": "Unsupported format (JPEG, PNG or WebP).",
       "corrupt": "This file isn't a valid image.",
       "too_many_photos": "12 photos maximum.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "invalid_terms": "Enter the advance and the deposit."
     },
     "payToPublish": "Pay 1,000 FCFA and publish",
     "payToPublishHint": "One-time payment for this listing, by MTN or Orange Money. It goes live as soon as the payment is confirmed (with at least one photo).",
@@ -461,7 +463,15 @@
     "pagination": "Result pages",
     "prev": "Previous",
     "next": "Next",
-    "pageOf": "Page {page} of {pages}"
+    "pageOf": "Page {page} of {pages}",
+    "lifeFilters": "Conditions and comfort",
+    "maxAdvance": "Maximum advance",
+    "anyAdvance": "Any",
+    "maxAdvanceN": "{count, plural, one {# month max} other {# months max}}",
+    "waterOk": "Reliable water (running or borehole)",
+    "ownMeter": "Own electricity meter",
+    "paved": "Paved road",
+    "chipAdvance": "Advance ≤ {count} months"
   },
   "Admin": {
     "title": "Admin",
@@ -796,5 +806,71 @@
       "generic": "That didn't work. Try again."
     },
     "done": "Your account has been deleted."
+  },
+  "Details": {
+    "termsTitle": "Move-in conditions",
+    "termsHint": "What the tenant pays before moving in. It's the first thing house hunters ask: be precise.",
+    "advance": "Advance (months of rent)",
+    "advanceNone": "No advance (month to month)",
+    "deposit": "Deposit",
+    "agentFee": "Agency commission",
+    "months": "{count, plural, one {# month} other {# months}}",
+    "none": "None",
+    "choose": "Choose…",
+    "totalLabel": "Total to pay to move in:",
+    "totalPending": "Enter the rent, advance and deposit to see the move-in total.",
+    "lifeTitle": "Everyday life",
+    "lifeHint": "Optional, but complete listings get more contacts.",
+    "water": "Water",
+    "power": "Electricity",
+    "road": "Access",
+    "waterValues": {
+      "running": "Running water (Camwater)",
+      "borehole": "Borehole",
+      "tank": "Tank or well"
+    },
+    "powerValues": {
+      "own_prepaid": "Own prepaid meter",
+      "own_meter": "Own meter",
+      "shared": "Shared meter"
+    },
+    "roadValues": {
+      "paved": "Paved road",
+      "dirt": "Dirt road, usable all year",
+      "dirt_rainy": "Dirt road, hard in rainy season"
+    },
+    "extras": "Features",
+    "generator": "Generator",
+    "gated": "Fenced with a gate",
+    "guard": "Guard",
+    "taxi": "Walk to taxis",
+    "taxiMinutes": "{count} min walk",
+    "taxiFar": "20 min or more",
+    "notSaid": "Not said",
+    "moveInTitle": "Move-in total",
+    "advanceLine": "Advance: {months}",
+    "advanceLineNone": "First month's rent",
+    "depositLine": "Deposit: {months}",
+    "agentFeeLine": "Agency commission: {months}",
+    "askOwner": "Move-in conditions not given: ask for the advance and deposit before the visit.",
+    "moveInHint": "Paid to the owner or agent, never to Cite237. Pay nothing before visiting."
+  },
+  "Share": {
+    "whatsapp": "Share on WhatsApp",
+    "share": "Share",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "message": "Look at this home on Cite237: {title}, {price} a month in {hood}."
+  },
+  "Favorites": {
+    "save": "Save",
+    "saved": "Saved",
+    "title": "My favourites",
+    "empty": "No favourites yet. Tap “Save” on a listing to find it here.",
+    "browse": "Browse listings",
+    "unavailable": "No longer available",
+    "unavailableHint": "Rented or removed by the owner.",
+    "remove": "Remove",
+    "count": "{count, plural, =0 {No favourites} one {# favourite} other {# favourites}}"
   }
 }

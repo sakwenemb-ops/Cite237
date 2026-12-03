@@ -7,6 +7,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -188,11 +189,28 @@ export const listings = pgTable(
     /** Set when a field visit is approved; the badge shows while verificationExpiresAt is in the future. */
     verifiedAt: ts("verified_at"),
     verificationExpiresAt: ts("verification_expires_at"),
+    /** Move-in conditions (DECISIONS 027). Null on listings created before 3 Dec 2026 = "ask the owner". */
+    advanceMonths: integer("advance_months"),
+    depositMonths: integer("deposit_months"),
+    agentFeeMonths: integer("agent_fee_months"),
+    /** Everyday life: water running|borehole|tank, power own_prepaid|own_meter|shared, road paved|dirt|dirt_rainy. Null = not said. */
+    water: text("water"),
+    power: text("power"),
+    road: text("road"),
+    generator: boolean("generator"),
+    gated: boolean("gated"),
+    guard: boolean("guard"),
+    /** Walking minutes to the nearest road with taxis (20 means 20 or more). */
+    taxiMinutes: integer("taxi_minutes"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     index("listings_publisher_status_idx").on(t.publisherId, t.status),
+    check("listings_terms_range", sql`${t.advanceMonths} between 0 and 24 and ${t.depositMonths} between 0 and 12 and ${t.agentFeeMonths} between 0 and 3`),
+    check("listings_water_values", sql`${t.water} in ('running', 'borehole', 'tank')`),
+    check("listings_power_values", sql`${t.power} in ('own_prepaid', 'own_meter', 'shared')`),
+    check("listings_road_values", sql`${t.road} in ('paved', 'dirt', 'dirt_rainy')`),
     index("listings_status_published_idx").on(t.status, t.publishedAt),
     check("listings_rent_positive", sql`${t.rentMonthly} > 0`),
   ],
@@ -618,3 +636,14 @@ export const platformSettings = pgTable("platform_settings", {
   value: jsonb("value").notNull(),
   updatedAt: updatedAt(),
 });
+
+/** A house hunter's saved listings (DECISIONS 027). */
+export const favorites = pgTable(
+  "favorites",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    listingId: uuid("listing_id").notNull().references(() => listings.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.listingId] }), index("favorites_listing_idx").on(t.listingId)],
+);

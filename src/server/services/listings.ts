@@ -227,6 +227,11 @@ export type ListingQuery = {
   maxRent?: number;
   minBedrooms?: number;
   verifiedOnly?: boolean;
+  /** Listings that haven't said their advance are excluded when this is set. */
+  maxAdvance?: number;
+  waterOk?: boolean;
+  ownMeter?: boolean;
+  paved?: boolean;
   /** "recent" keeps paid boosts on top; price sorts are strictly by price. */
   sort?: "recent" | "price_asc" | "price_desc";
   limit?: number;
@@ -246,6 +251,10 @@ function listingConditions(opts: ListingQuery, now: Date) {
   if (opts.maxRent) conditions.push(sql`${listings.rentMonthly} <= ${opts.maxRent}`);
   if (opts.minBedrooms) conditions.push(sql`p.bedrooms >= ${opts.minBedrooms}`);
   if (opts.verifiedOnly) conditions.push(sql`${listings.verificationExpiresAt} > ${now}`);
+  if (opts.maxAdvance !== undefined) conditions.push(sql`${listings.advanceMonths} <= ${opts.maxAdvance}`);
+  if (opts.waterOk) conditions.push(sql`${listings.water} in ('running', 'borehole')`);
+  if (opts.ownMeter) conditions.push(sql`${listings.power} in ('own_prepaid', 'own_meter')`);
+  if (opts.paved) conditions.push(sql`${listings.road} = 'paved'`);
   return and(...conditions);
 }
 

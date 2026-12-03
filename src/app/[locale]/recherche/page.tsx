@@ -44,6 +44,10 @@ async function Results({ locale, searchParams }: { locale: "fr" | "en"; searchPa
     maxRent: filters.maxRent,
     minBedrooms: filters.minBedrooms,
     verifiedOnly: filters.verifiedOnly,
+    maxAdvance: filters.maxAdvance,
+    waterOk: filters.waterOk,
+    ownMeter: filters.ownMeter,
+    paved: filters.paved,
     sort: filters.sort,
   };
   // An unknown neighbourhood in an old link: show nothing rather than all of Yaoundé.
@@ -62,6 +66,10 @@ async function Results({ locale, searchParams }: { locale: "fr" | "en"; searchPa
   if (filters.maxRent) chips.push({ label: t("upToRent", { amount: formatXAF(filters.maxRent, locale) }), remove: { maxRent: undefined } });
   if (filters.minBedrooms) chips.push({ label: t("bedroomsMin", { count: filters.minBedrooms }), remove: { minBedrooms: undefined } });
   if (filters.verifiedOnly) chips.push({ label: tl("verified"), remove: { verifiedOnly: false } });
+  if (filters.maxAdvance) chips.push({ label: t("chipAdvance", { count: filters.maxAdvance }), remove: { maxAdvance: undefined } });
+  if (filters.waterOk) chips.push({ label: t("waterOk"), remove: { waterOk: false } });
+  if (filters.ownMeter) chips.push({ label: t("ownMeter"), remove: { ownMeter: false } });
+  if (filters.paved) chips.push({ label: t("paved"), remove: { paved: false } });
 
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-[300px_1fr] lg:items-start lg:gap-10">

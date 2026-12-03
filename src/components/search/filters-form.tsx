@@ -2,6 +2,7 @@ import Form from "next/form";
 import { useTranslations } from "next-intl";
 import { buttonClasses } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { MAX_ADVANCE_STEPS } from "@/server/domain/listing-details";
 import { MAX_BEDROOMS_FILTER, PRICE_STEPS, SEARCH_TYPES, type SearchFilters } from "@/server/domain/search";
 
 type Hood = { slug: string; name: string; count: number };
@@ -86,6 +87,27 @@ export function FiltersForm({ action, filters, hoods, activeCount, locale }: { a
               </label>
             ))}
           </div>
+        </fieldset>
+
+        <fieldset className="space-y-3">
+          <legend className={label}>{t("lifeFilters")}</legend>
+          <div>
+            <p className="mb-1 text-sm text-muted" id="f-adv">{t("maxAdvance")}</p>
+            <div role="radiogroup" aria-labelledby="f-adv" className="flex flex-wrap gap-2">
+              {[0, ...MAX_ADVANCE_STEPS].map((n) => (
+                <label key={n}>
+                  <input type="radio" name="avance_max" value={n || ""} defaultChecked={(filters.maxAdvance ?? 0) === n} className="peer sr-only" />
+                  <span className={pill}>{n === 0 ? t("anyAdvance") : t("maxAdvanceN", { count: n })}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+          {([["eau", "waterOk", filters.waterOk], ["compteur", "ownMeter", filters.ownMeter], ["bitume", "paved", filters.paved]] as const).map(([name, key, on]) => (
+            <label key={name} className="flex cursor-pointer items-center gap-3">
+              <input type="checkbox" name={name} value="1" defaultChecked={on} className="size-5 accent-forest-700" />
+              <span className="font-semibold text-ink">{t(key)}</span>
+            </label>
+          ))}
         </fieldset>
 
         <label className="flex cursor-pointer items-start gap-3 rounded-[var(--radius-control)] bg-white p-3 ring-1 ring-line">

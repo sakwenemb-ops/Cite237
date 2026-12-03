@@ -1,3 +1,7 @@
+import { LifeSummary } from "@/components/listing/life-summary";
+import { ShareButtons } from "@/components/listing/share-buttons";
+import { FavoriteButton } from "@/components/listing/favorite-button";
+import { isFavorite } from "@/server/services/favorites";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -11,6 +15,7 @@ import { PinIcon, ShieldIcon } from "@/components/ui/icons";
 import { Container } from "@/components/ui/primitives";
 import { getPathname, Link } from "@/i18n/navigation";
 import { formatXAF } from "@/lib/money";
+import { env } from "@/lib/env";
 import { getSessionUser } from "@/server/dal/session";
 import { db } from "@/server/db";
 import { listings, products } from "@/server/db/schema";
@@ -21,15 +26,26 @@ type Locale = "fr" | "en";
 const UUID = /^[0-9a-f-]{36}$/i;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/logement/[id]">): Promise<Metadata> {
-  const { id } = await params;
+  const { id, locale } = await params;
   if (!UUID.test(id)) return {};
   // Public fields only — never contact details.
   const [l] = await db
-    .select({ title: listings.title, description: listings.description })
+    .select({ title: listings.title, description: listings.description, rent: listings.rentMonthly })
     .from(listings)
     .where(and(eq(listings.id, id), eq(listings.status, "published")))
     .limit(1);
-  return l ? { title: l.title, description: l.description.slice(0, 155) } : {};
+  if (!l) return {};
+  const lang = locale === "en" ? "en" : "fr";
+  const description = `${formatXAF(l.rent, lang)} ${lang === "en" ? "/ month" : "/ mois"} · ${l.description.slice(0, 130)}`;
+  const image = { url: `/api/og/listing/${id}${lang === "en" ? "?lang=en" : ""}`, width: 1200, height: 630, alt: l.title };
+  // Shared on WhatsApp/Facebook, the link shows this picture, title and price (DECISIONS 027).
+  return {
+    metadataBase: new URL(env().APP_URL),
+    title: l.title,
+    description,
+    openGraph: { type: "website", siteName: "Cite237", title: l.title, description, images: [image], locale: lang === "en" ? "en_CM" : "fr_CM" },
+    twitter: { card: "summary_large_image", title: l.title, description, images: [image.url] },
+  };
 }
 
 export default function ListingPage({ params }: PageProps<"/[locale]/logement/[id]">) {
@@ -74,7 +90,9 @@ async function ListingView({ params }: { params: PageProps<"/[locale]/logement/[
     throw err;
   }
 
-  const [t, tl, format] = await Promise.all([getTranslations("Detail"), getTranslations("Listing"), getFormatter()]);
+  const [t, tl, tShare, format] = await Promise.all([getTranslations("Detail"), getTranslations("Listing"), getTranslations("Share"), getFormatter()]);
+  const here = getPathname({ href: { pathname: "/logement/[id]", params: { id: listing.id } }, locale });
+  const saved = viewer ? await isFavorite(viewer.id, listing.id) : false;
   const type = listing.propertyType in TYPE_TONE ? listing.propertyType : "apartment";
   const showBedrooms = listing.bedrooms > 0 && type !== "room" && type !== "studio";
 
@@ -114,6 +132,13 @@ async function ListingView({ params }: { params: PageProps<"/[locale]/logement/[
             </span>
             {listing.publishedAt && <span>{t("published", { date: format.dateTime(listing.publishedAt, { day: "numeric", month: "long" }) })}</span>}
           </p>
+          {listing.isPublic && (
+            <div className="flex flex-wrap items-center gap-2">
+              {!listing.isOwner && <FavoriteButton listingId={listing.id} saved={saved} locale={locale} returnTo={here} />}
+              <ShareButtons url={new URL(here, env().APP_URL).toString()} text={tShare("message", { title: listing.title, price: formatXAF(listing.rentMonthly, locale), hood: listing.neighbourhood })} />
+            </div>
+          )}
+          <LifeSummary rent={listing.rentMonthly} life={listing.life} locale={locale} />
           <section className="space-y-2 border-t border-line pt-5">
             <h2 className="text-lg font-bold text-ink">{t("description")}</h2>
             <p className="max-w-[65ch] whitespace-pre-line text-ink/90">{listing.description}</p>

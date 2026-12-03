@@ -2,6 +2,7 @@ import { and, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 import { db, type Db } from "@/server/db";
 import {
   auditLog,
+  favorites,
   availabilitySlots,
   kycSubmissions,
   listingMedia,
@@ -86,6 +87,7 @@ export async function deleteAccount(userId: string, confirmation: string, databa
     await tx.delete(kycSubmissions).where(eq(kycSubmissions.userId, userId));
 
     await tx.delete(sessions).where(eq(sessions.userId, userId));
+    await tx.delete(favorites).where(eq(favorites.userId, userId));
     await tx.delete(otpCodes).where(eq(otpCodes.phone, u.phone));
     await tx.delete(notifications).where(or(eq(notifications.userId, userId), eq(notifications.toPhone, u.phone)));
     // Mask each payment's own payer number (it can differ from the login number).

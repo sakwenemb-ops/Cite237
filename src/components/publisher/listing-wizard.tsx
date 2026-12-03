@@ -4,11 +4,13 @@ import { useLocale, useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { createDraftAction, type FormState } from "@/server/actions/publisher";
+import { lifeDefaultsFromForm } from "./life-defaults";
+import { LifeFields } from "./life-fields";
 import { FormError, inputClass, ListingTextFields } from "./text-fields";
 
 const TYPES = ["room", "studio", "apartment", "house", "duplex", "shop"] as const;
 
-export function ListingWizard({ neighbourhoods, phoneDisplay }: { neighbourhoods: { slug: string; name: string }[]; phoneDisplay: string }) {
+export function ListingWizard({ neighbourhoods, phoneDisplay, isAgent }: { neighbourhoods: { slug: string; name: string }[]; phoneDisplay: string; isAgent: boolean }) {
   const t = useTranslations("Publisher");
   const locale = useLocale();
   const [state, action, pending] = useActionState<FormState, FormData>(createDraftAction, {});
@@ -63,6 +65,7 @@ export function ListingWizard({ neighbourhoods, phoneDisplay }: { neighbourhoods
         <ListingTextFields defaults={{ title: v.title, description: v.description, rent: v.rent, whatsapp: v.whatsapp ? v.whatsapp === "on" : true }} />
         <p className="rounded-[var(--radius-control)] bg-forest-50 px-4 py-3 text-sm text-forest-900">{t("contactInfo", { phone: phoneDisplay })}</p>
       </fieldset>
+      <LifeFields isAgent={isAgent} defaults={state.values ? lifeDefaultsFromForm(v) : {}} />
       </div>
 
       <FormError code={state.error} />

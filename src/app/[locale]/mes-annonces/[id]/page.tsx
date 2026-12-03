@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DetailsForm } from "@/components/publisher/details-form";
+import { lifeDefaultsFromListing } from "@/components/publisher/life-defaults";
 import { NotPublisher, isPublisher, requirePublisherPage } from "@/components/publisher/gate";
 import { PhotoUploader } from "@/components/publisher/photo-uploader";
 import { StatusPanel } from "@/components/publisher/status-panel";
@@ -120,7 +121,7 @@ async function Manage({ params }: { params: PageProps<"/[locale]/mes-annonces/[i
 
           <section className={section} aria-labelledby="details-title">
             <h2 id="details-title" className="text-lg font-bold text-ink">{t("details")}</h2>
-            <DetailsForm listingId={id} title={l.title} description={l.description} rent={l.rentMonthly} whatsapp={!!l.contactWhatsapp} />
+            <DetailsForm listingId={id} title={l.title} description={l.description} rent={l.rentMonthly} whatsapp={!!l.contactWhatsapp} life={lifeDefaultsFromListing(l)} isAgent={user.role === "agent"} />
           </section>
         </div>
 

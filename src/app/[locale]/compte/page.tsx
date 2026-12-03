@@ -109,6 +109,7 @@ async function Account() {
 
       <div className="flex flex-wrap gap-3">
         <Link href="/mes-visites" className={buttonClasses({ variant: "secondary" })}>{tNav("myVisits")}</Link>
+        <Link href="/favoris" className={buttonClasses({ variant: "secondary" })}>{tNav("favorites")}</Link>
         {u.role === "agent" && (
           <Link href="/compte/identite" className={buttonClasses({ variant: "secondary" })}>{tNav("identity")}</Link>
         )}

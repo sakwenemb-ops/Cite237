@@ -35,6 +35,7 @@ const draft = (over: Partial<DraftInput> = {}): DraftInput => ({
   description: "Studio neuf, cuisine américaine, douche interne, compteur prépayé.",
   rentMonthly: 65000,
   whatsapp: true,
+  details: { advanceMonths: 6, depositMonths: 1, agentFeeMonths: 1, water: "borehole", power: "own_prepaid", road: "paved", generator: false, gated: true, guard: false, taxiMinutes: 5 },
   ...over,
 });
 
@@ -131,9 +132,9 @@ describe("publishing", () => {
     const landlord = await createUser("landlord");
     const l = await createDraftListing(landlord.id, draft());
     await expect(
-      updateListingDetails(landlord.id, l.id, { title: "Studio moderne à Odza borne 10", description: "Écrivez-moi sur wa.me/237677123456 svp merci", rentMonthly: 60000, whatsapp: false }),
+      updateListingDetails(landlord.id, l.id, { title: "Studio moderne à Odza borne 10", description: "Écrivez-moi sur wa.me/237677123456 svp merci", rentMonthly: 60000, whatsapp: false, details: draft().details }),
     ).rejects.toMatchObject({ code: "contact_details_in_listing" });
-    const ok = await updateListingDetails(landlord.id, l.id, { title: "Studio moderne à Odza borne 10", description: "Studio rénové, très lumineux, quartier calme.", rentMonthly: 60000, whatsapp: false });
+    const ok = await updateListingDetails(landlord.id, l.id, { title: "Studio moderne à Odza borne 10", description: "Studio rénové, très lumineux, quartier calme.", rentMonthly: 60000, whatsapp: false, details: draft().details });
     expect(ok).toMatchObject({ rentMonthly: 60000, contactWhatsapp: null });
   });
 
@@ -143,7 +144,7 @@ describe("publishing", () => {
     const l = await createDraftListing(owner.id, draft());
     await expect(changeListingStatus(other.id, l.id, "archive")).rejects.toMatchObject({ code: "not_found" });
     await expect(
-      updateListingDetails(other.id, l.id, { title: "Titre piraté pour test", description: "Description piratée pour le test.", rentMonthly: 1000000, whatsapp: false }),
+      updateListingDetails(other.id, l.id, { title: "Titre piraté pour test", description: "Description piratée pour le test.", rentMonthly: 1000000, whatsapp: false, details: draft().details }),
     ).rejects.toMatchObject({ code: "not_found" });
   });
 });

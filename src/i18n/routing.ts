@@ -30,6 +30,7 @@ export const routing = defineRouting({
     "/admin/identite": { fr: "/admin/identite", en: "/admin/identity" },
     "/compte/identite": { fr: "/compte/identite", en: "/account/identity" },
     "/compte/supprimer": { fr: "/compte/supprimer", en: "/account/delete" },
+    "/favoris": { fr: "/favoris", en: "/favorites" },
     "/conditions": { fr: "/conditions", en: "/terms" },
     "/confidentialite": { fr: "/confidentialite", en: "/privacy" },
     "/admin/verifications": "/admin/verifications",

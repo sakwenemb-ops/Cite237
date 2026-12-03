@@ -19,6 +19,10 @@ async function fillWizard(page: Page, opts: { title: string; description: string
   await page.getByLabel("Titre").fill(opts.title);
   await page.getByLabel("Description").fill(opts.description);
   await page.getByLabel("Loyer mensuel (FCFA)").fill("85 000");
+  await page.getByLabel("Avance (mois de loyer)").selectOption("6");
+  await page.getByLabel("Caution").selectOption("1");
+  await page.getByText("Forage", { exact: true }).click();
+  await page.getByLabel("Clôturé avec portail").check();
 }
 
 test("landlord publishes a listing with a photo, end to end", async ({ page }) => {
@@ -31,12 +35,15 @@ test("landlord publishes a listing with a photo, end to end", async ({ page }) =
   const title = `Studio lumineux à Ngousso ${Date.now() % 100000}`;
   await fillWizard(page, { title, description: "Très beau studio, appelez-moi au 6 77 12 34 56 pour la visite." });
   await expect(page.getByText("Votre texte semble contenir un numéro")).toBeVisible();
+  // The move-in total is worked out as the owner fills the form: 6 months + 1 month deposit.
+  await expect(page.getByText(/Total à payer à l'entrée :\s*595\s000\sFCFA/)).toBeVisible();
   await page.getByRole("button", { name: "Continuer vers les photos" }).click();
   await expect(page.getByText("Retirez les numéros, liens WhatsApp ou e-mails du texte.")).toBeVisible();
 
   // Fix the text: the form kept everything else.
   await page.getByLabel("Description").fill("Studio neuf, cuisine équipée, douche interne, eau et électricité stables, quartier calme.");
   await expect(page.getByText("Votre texte semble contenir un numéro")).toBeHidden();
+  await expect(page.getByLabel("Avance (mois de loyer)")).toHaveValue("6"); // kept after the refused submit
   await page.getByRole("button", { name: "Continuer vers les photos" }).click();
   await expect(page).toHaveURL(/\/mes-annonces\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();

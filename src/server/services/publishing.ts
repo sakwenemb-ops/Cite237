@@ -2,6 +2,7 @@ import { and, asc, count, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { db, type Db } from "@/server/db";
 import { cities, listingBoosts, listingEvents, listingMedia, listings, neighbourhoods, properties, users } from "@/server/db/schema";
 import { maxActiveListings } from "@/server/domain/entitlements";
+import type { ListingDetails } from "@/server/domain/listing-details";
 import { AppError } from "@/server/errors";
 import { createListing, publishListing, updateListingText } from "./listings";
 import { getActivePlan } from "./plans";
@@ -19,6 +20,8 @@ export type DraftInput = {
   description: string;
   rentMonthly: number;
   whatsapp: boolean;
+  /** Move-in conditions and everyday life (validated by parseListingDetails). */
+  details: ListingDetails;
 };
 
 function validate(input: DraftInput) {
@@ -33,6 +36,11 @@ function validate(input: DraftInput) {
   if (description.length < 20 || description.length > 3000) throw new AppError("invalid_input", "invalid_description");
   const landmark = (input.landmark ?? "").trim().slice(0, 160) || null;
   return { title, description, landmark };
+}
+
+/** Agents may charge a commission; landlords publishing their own home don't. */
+function detailColumns(d: ListingDetails, role: string) {
+  return { ...d, agentFeeMonths: role === "agent" ? d.agentFeeMonths : 0 };
 }
 
 async function requirePublisher(database: Db, userId: string) {
@@ -59,11 +67,13 @@ export async function createDraftListing(userId: string, input: DraftInput, data
     .values({ ownerId: userId, neighbourhoodId: hood.id, type: input.propertyType, bedrooms: input.bedrooms, landmarkAddress: landmark })
     .returning();
   try {
-    return await createListing(
+    const created = await createListing(
       userId,
       { propertyId: property.id, title, description, rentMonthly: input.rentMonthly, contactPhone: user.phone, contactWhatsapp: input.whatsapp ? user.phone : null },
       database,
     );
+    const [row] = await database.update(listings).set(detailColumns(input.details, user.role)).where(eq(listings.id, created.id)).returning();
+    return row;
   } catch (err) {
     await database.delete(properties).where(eq(properties.id, property.id)); // don't leave an orphan property
     throw err;
@@ -73,17 +83,18 @@ export async function createDraftListing(userId: string, input: DraftInput, data
 export async function updateListingDetails(
   userId: string,
   listingId: string,
-  patch: { title: string; description: string; rentMonthly: number; whatsapp: boolean },
+  patch: { title: string; description: string; rentMonthly: number; whatsapp: boolean; details: ListingDetails },
   database: Db = db,
 ) {
   const user = await requirePublisher(database, userId);
   const [l] = await database.select().from(listings).where(eq(listings.id, listingId)).limit(1);
   if (!l || l.publisherId !== userId) throw new AppError("not_found", "listing_not_found");
   const { title, description } = validate({ ...patch, propertyType: "room", bedrooms: 0, neighbourhoodSlug: "" });
+  // Rent is checked by validate() above; the details were checked by parseListingDetails.
   await updateListingText(userId, listingId, { title, description }, database); // contact guard + strikes
   const [row] = await database
     .update(listings)
-    .set({ rentMonthly: patch.rentMonthly, contactWhatsapp: patch.whatsapp ? user.phone : null })
+    .set({ rentMonthly: patch.rentMonthly, contactWhatsapp: patch.whatsapp ? user.phone : null, ...detailColumns(patch.details, user.role) })
     .where(eq(listings.id, listingId))
     .returning();
   return row;

@@ -1,3 +1,4 @@
+import type { StoredDetails } from "@/server/domain/listing-details";
 import { publisherActiveSql } from "./listings";
 import { and, asc, count, eq, gt, gte, isNull, lte, or, sql } from "drizzle-orm";
 import { db, type Db } from "@/server/db";
@@ -31,12 +32,16 @@ export type ListingDetail = {
   bedrooms: number;
   publishedAt: Date | null;
   isOwner: boolean;
+  /** Published and visible to everyone (worth sharing). */
+  isPublic: boolean;
   publisherRole: "landlord" | "agent" | string;
   featured: boolean;
   verified: boolean;
   verifiedAt: Date | null;
   verifiedAgent: boolean;
   media: { id: string; storageKey: string; kind: string; width: number | null; height: number | null }[];
+  /** Move-in conditions and everyday life (DECISIONS 027); nulls on older listings. */
+  life: StoredDetails;
   contact:
     | { locked: true; reason: "login_required" | "payment_required"; maskedPhone: string }
     | { locked: false; phone: string; whatsappUrl: string | null };
@@ -108,12 +113,25 @@ export async function getListingForViewer(listingId: string, viewer: Viewer, dat
     bedrooms: row.bedrooms,
     publishedAt: l.publishedAt,
     isOwner,
+    isPublic: Boolean(publicOk),
     publisherRole: row.publisherRole,
     featured: Boolean(row.featured),
     verified: !!l.verificationExpiresAt && l.verificationExpiresAt > now,
     verifiedAt: l.verifiedAt,
     verifiedAgent: badges.has(l.publisherId),
     media,
+    life: {
+      advanceMonths: l.advanceMonths,
+      depositMonths: l.depositMonths,
+      agentFeeMonths: l.agentFeeMonths,
+      water: l.water as StoredDetails["water"],
+      power: l.power as StoredDetails["power"],
+      road: l.road as StoredDetails["road"],
+      generator: l.generator,
+      gated: l.gated,
+      guard: l.guard,
+      taxiMinutes: l.taxiMinutes,
+    },
     contact: access.allowed
       ? {
           locked: false,

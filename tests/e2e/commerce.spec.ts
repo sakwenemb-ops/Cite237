@@ -12,7 +12,8 @@ test("visitors see every detail except the owner's number, which never reaches t
   await expect(page.getByRole("link", { name: "Connectez-vous pour voir le numéro" })).toBeVisible();
   const html = await page.content();
   expect(html).not.toMatch(/699000\d{3}|6 99 00 01/);
-  expect(html).not.toContain("wa.me");
+  // The share button uses wa.me with a message only; the owner's WhatsApp link (wa.me/237…) must never appear.
+  expect(html).not.toMatch(/wa\.me\/\+?237/);
 });
 
 test("listing cards open the listing page", async ({ page }) => {
