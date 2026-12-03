@@ -26,11 +26,14 @@ const schema = z.object({
 
   /** HMAC key for login codes and IP hashes. Required (≥32 chars) in production. */
   OTP_SECRET: z.string().min(16).default("dev-only-otp-secret-change-me"),
-  SMS_PROVIDER: z.enum(["mock"]).default("mock"),
+  SMS_PROVIDER: z.enum(["mock", "none"]).default("mock"),
   /** Optional Slack / Discord / Google Chat incoming webhook for error alerts. */
   ERROR_ALERT_WEBHOOK_URL: z.string().url().optional(),
   APP_ENV: z.string().optional(),
-  WHATSAPP_PROVIDER: z.enum(["mock", "cloud"]).default("mock"),
+  WHATSAPP_PROVIDER: z.enum(["mock", "cloud", "360dialog"]).default("mock"),
+  /** 360dialog API key for the WhatsApp number (WHATSAPP_PROVIDER=360dialog). */
+  D360_API_KEY: z.string().optional(),
+  D360_BASE_URL: z.string().optional(),
   WHATSAPP_TOKEN: z.string().optional(),
   WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
   WHATSAPP_API_VERSION: z.string().default("v26.0"),

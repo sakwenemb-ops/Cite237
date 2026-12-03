@@ -20,10 +20,45 @@ const codeFromSms = (to = PHONE) => sms.lastTo(to)!.text.match(/\b(\d{6})\b/)![1
 const wrongCode = (code: string) => String((Number(code) + 1) % 1_000_000).padStart(6, "0");
 
 describe("request a code", () => {
-  it("sends a French SMS to a normalised Cameroonian number", async () => {
+  it("sends the code on WhatsApp first, with the authentication template and copy-code button", async () => {
     const r = await requestOtp({ phone: "6 77 12 34 56", ip: "1.1.1.1", locale: "fr" });
-    expect(r).toEqual({ phone: PHONE, resendInSeconds: 60 });
-    expect(sms.lastTo(PHONE)!.text).toMatch(/^Cite237 : votre code de connexion est \d{6}/);
+    expect(r).toEqual({ phone: PHONE, resendInSeconds: 60, channel: "whatsapp", smsAvailable: true });
+    const m = sms.lastTo(PHONE)!;
+    expect(m.channel).toBe("whatsapp");
+    const code = codeFromSms();
+    expect(m.template).toEqual({ name: "cite237_code", language: "fr", params: [code], otpCode: code });
+    expect(m.text).toMatch(/^Cite237 : votre code de connexion est \d{6}/);
+  });
+
+  it("falls back to SMS when WhatsApp refuses the number, and sends by SMS on request", async () => {
+    MockMessagingProvider.failWhatsAppFor(PHONE);
+    try {
+      const r = await requestOtp({ phone: PHONE, ip: "1.1.1.1", locale: "en" });
+      expect(r.channel).toBe("sms");
+      expect(sms.lastTo(PHONE)).toMatchObject({ channel: "sms", text: expect.stringMatching(/^Cite237: your login code is \d{6}/) });
+    } finally {
+      MockMessagingProvider.failWhatsAppFor(PHONE, false);
+    }
+    const t1 = new Date(Date.now() + 61_000);
+    const again = await requestOtp({ phone: PHONE, ip: "1.1.1.1", locale: "fr", channel: "sms" }, db, t1);
+    expect(again.channel).toBe("sms");
+    // The SMS code is the one that works (older code invalidated).
+    await expect(verifyOtp({ phone: PHONE, code: codeFromSms() }, db, t1)).resolves.toMatchObject({ isNewUser: true });
+  });
+
+  it("WhatsApp-only mode: no SMS fallback, and a clear error when WhatsApp fails", async () => {
+    process.env.SMS_PROVIDER = "none";
+    MockMessagingProvider.failWhatsAppFor(PHONE);
+    try {
+      const ok = await requestOtp({ phone: "699111222", ip: "1.1.1.1", locale: "fr" });
+      expect(ok).toMatchObject({ channel: "whatsapp", smsAvailable: false });
+      await expect(requestOtp({ phone: PHONE, ip: "1.1.1.1", locale: "fr" })).rejects.toMatchObject({ message: "send_failed" });
+      // Nothing was kept: the failed request didn't use a code or a rate-limit slot.
+      expect(await db.select().from(otpCodes).where(eq(otpCodes.phone, PHONE))).toHaveLength(0);
+    } finally {
+      delete process.env.SMS_PROVIDER;
+      MockMessagingProvider.failWhatsAppFor(PHONE, false);
+    }
   });
 
   it("rejects non-Cameroonian or landline numbers before sending anything", async () => {

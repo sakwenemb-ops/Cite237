@@ -68,3 +68,14 @@ Variables: {{1}} = reason, {{2}} = link
 
 - **fr:** Cite237 : vérification d'identité refusée ({{1}}). Vous pouvez renvoyer vos documents : {{2}}
 - **en:** Cite237: identity check refused ({{1}}). You can send your documents again: {{2}}
+
+## `cite237_code` (login code, category **Authentication**)
+
+This one is different: choose category **Authentication**, not Utility. Meta writes the text itself
+(« {{1}} est votre code de vérification. » / “{{1}} is your verification code.”). Create it in `fr` and `en` with:
+
+- Button: **Copy code** (« Copier le code » / “Copy code”)
+- Security recommendation: **on** (« Pour votre sécurité, ne communiquez pas ce code. »)
+- Code expiration: **10 minutes**
+
+The app sends the code as `{{1}}` and again in the button, as Meta requires.

@@ -100,7 +100,7 @@
   },
   "Auth": {
     "loginTitle": "Log in",
-    "loginSubtitle": "Enter your MTN or Orange number. We'll text you a code. No password.",
+    "loginSubtitle": "Enter your MTN or Orange number. We send you a code on WhatsApp (or by SMS). No password.",
     "phoneLabel": "Phone number",
     "phoneHint": "Example: 6 77 12 34 56",
     "sendCode": "Get the code",
@@ -125,7 +125,8 @@
       "ip_limit": "Too many requests from this network. Try again later.",
       "sms_failed": "The SMS couldn't be sent. Try again in a moment.",
       "suspended": "This account is suspended. Contact support.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "send_failed": "We couldn't send the code. Try again in a moment."
     },
     "welcomeTitle": "Welcome to Cite237",
     "welcomeSubtitle": "Two details and you're in.",
@@ -171,7 +172,9 @@
     "seePricing": "See offers",
     "logout": "Log out",
     "loading": "Loading…",
-    "consent": "By continuing, you accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>. 18+ only."
+    "consent": "By continuing, you accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>. 18+ only.",
+    "codeSentToWhatsApp": "Code sent on WhatsApp to {phone}. Open WhatsApp and tap “Copy code”.",
+    "bySms": "Nothing on WhatsApp? Get the code by SMS"
   },
   "Detail": {
     "back": "Back to listings",
@@ -180,7 +183,7 @@
     "contactTitle": "Contact the owner",
     "contactAgentTitle": "Contact the agent",
     "loginToContact": "Log in to see the number",
-    "loginHint": "Quick and free: a code by SMS, no password.",
+    "loginHint": "Quick and free: a code on WhatsApp or by SMS, no password.",
     "login": "Log in",
     "lockedHint": "The number and WhatsApp show once unlocked. You keep access to this listing for good.",
     "useCredit": "Show the number (uses 1 contact)",

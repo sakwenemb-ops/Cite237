@@ -87,7 +87,7 @@ export function LoginForm() {
 
   return (
     <div className="space-y-5">
-      <p className="text-muted">{t("codeSentTo", { phone: formatDisplay(state.phone!) })}</p>
+      <p className="text-muted">{t(state.channel === "whatsapp" ? "codeSentToWhatsApp" : "codeSentTo", { phone: formatDisplay(state.phone!) })}</p>
       <form action={action} className="space-y-5" noValidate>
         <input type="hidden" name="intent" value="verify" />
         <input type="hidden" name="next" value={next} />
@@ -121,6 +121,15 @@ export function LoginForm() {
             {secondsLeft > 0 ? t("resendIn", { seconds: secondsLeft }) : t("resend")}
           </button>
         </form>
+        {state.channel === "whatsapp" && state.smsAvailable && (
+          <form action={action} className="basis-full">
+            <input type="hidden" name="intent" value="sms" />
+            <input type="hidden" name="locale" value={locale} />
+            <button type="submit" disabled={pending || secondsLeft > 0} className="font-bold text-forest-500 underline-offset-4 hover:underline disabled:text-muted disabled:no-underline">
+              {t("bySms")}
+            </button>
+          </form>
+        )}
         <form action={action}>
           <input type="hidden" name="intent" value="change" />
           <button type="submit" className="font-semibold text-muted underline-offset-4 hover:text-ink hover:underline">

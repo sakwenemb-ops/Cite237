@@ -11,10 +11,10 @@ async function requestCode(page: Page, phone: string) {
   await expect(page.getByLabel("Code à 6 chiffres")).toBeVisible();
 }
 
-test("sign up: phone → SMS code → name and role → account; then log out", async ({ page }) => {
+test("sign up: phone → WhatsApp code → name and role → account; then log out", async ({ page }) => {
   const phone = randomPhone();
   await requestCode(page, phone);
-  await expect(page.getByText(/Code envoyé par SMS au \+237 6 9/)).toBeVisible();
+  await expect(page.getByText(/Code envoyé sur WhatsApp au \+237 6 9/)).toBeVisible();
 
   await page.getByLabel("Code à 6 chiffres").fill(await readCode(page, phone));
   await page.getByRole("button", { name: "Se connecter" }).click();

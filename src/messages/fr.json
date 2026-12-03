@@ -100,7 +100,7 @@
   },
   "Auth": {
     "loginTitle": "Connexion",
-    "loginSubtitle": "Entrez votre numéro MTN ou Orange. Nous vous envoyons un code par SMS. Pas de mot de passe.",
+    "loginSubtitle": "Entrez votre numéro MTN ou Orange. Nous vous envoyons un code sur WhatsApp (ou par SMS). Pas de mot de passe.",
     "phoneLabel": "Numéro de téléphone",
     "phoneHint": "Exemple : 6 77 12 34 56",
     "sendCode": "Recevoir le code",
@@ -125,7 +125,8 @@
       "ip_limit": "Trop de demandes depuis ce réseau. Réessayez plus tard.",
       "sms_failed": "L'envoi du SMS a échoué. Réessayez dans un instant.",
       "suspended": "Ce compte est suspendu. Contactez le support.",
-      "generic": "Une erreur est survenue. Réessayez."
+      "generic": "Une erreur est survenue. Réessayez.",
+      "send_failed": "L'envoi du code a échoué. Réessayez dans un instant."
     },
     "welcomeTitle": "Bienvenue sur Cite237",
     "welcomeSubtitle": "Deux informations et c'est parti.",
@@ -171,7 +172,9 @@
     "seePricing": "Voir les offres",
     "logout": "Se déconnecter",
     "loading": "Chargement…",
-    "consent": "En continuant, vous acceptez les <terms>Conditions d'utilisation</terms> et la <privacy>Politique de confidentialité</privacy>. Réservé aux 18 ans et plus."
+    "consent": "En continuant, vous acceptez les <terms>Conditions d'utilisation</terms> et la <privacy>Politique de confidentialité</privacy>. Réservé aux 18 ans et plus.",
+    "codeSentToWhatsApp": "Code envoyé sur WhatsApp au {phone}. Ouvrez WhatsApp et touchez « Copier le code ».",
+    "bySms": "Pas reçu sur WhatsApp ? Recevoir le code par SMS"
   },
   "Detail": {
     "back": "Retour aux annonces",
@@ -180,7 +183,7 @@
     "contactTitle": "Contacter le propriétaire",
     "contactAgentTitle": "Contacter l'agent",
     "loginToContact": "Connectez-vous pour voir le numéro",
-    "loginHint": "Gratuit et rapide : un code par SMS, pas de mot de passe.",
+    "loginHint": "Gratuit et rapide : un code sur WhatsApp ou par SMS, pas de mot de passe.",
     "login": "Se connecter",
     "lockedHint": "Le numéro et WhatsApp s'affichent après déblocage. Vous gardez l'accès à cette annonce pour toujours.",
     "useCredit": "Voir le numéro (1 contact utilisé)",

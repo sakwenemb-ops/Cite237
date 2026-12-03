@@ -48,3 +48,19 @@ test("a person deletes their account and is logged out", async ({ page, context 
   await page.goto("/compte");
   await expect(page.getByText("Nouveau Départ")).toBeVisible();
 });
+
+test("the login code arrives on WhatsApp, with an SMS option", async ({ page, context }) => {
+  await freshIp(context);
+  await page.goto("/connexion");
+  const phone = `69${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
+  await page.getByLabel("Numéro de téléphone").fill(phone);
+  await page.getByRole("button", { name: "Recevoir le code" }).click();
+  await expect(page.getByText(/Code envoyé sur WhatsApp au \+237/)).toBeVisible();
+  // Offered once the 60-second wait is over (the button counts down with "Renvoyer").
+  await expect(page.getByRole("button", { name: "Pas reçu sur WhatsApp ? Recevoir le code par SMS" })).toBeDisabled();
+  const msg = await (await page.request.get(`/api/dev/last-sms?to=${phone}`)).json();
+  expect(msg).toMatchObject({ channel: "whatsapp", template: "cite237_code" });
+  await page.getByLabel("Code à 6 chiffres").fill(msg.code);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await page.waitForURL(/\/bienvenue/);
+});

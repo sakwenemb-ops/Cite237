@@ -31,6 +31,9 @@ export type LoginState = {
   phone?: string;
   /** Epoch ms when "Resend" becomes available. */
   resendAt?: number;
+  /** Where the last code went, and whether "send it by SMS instead" can be offered. */
+  channel?: "whatsapp" | "sms";
+  smsAvailable?: boolean;
   error?: AuthError;
 };
 
@@ -64,6 +67,7 @@ function toAuthError(err: unknown): AuthError {
       case "expired_or_missing":
       case "ip_limit":
       case "sms_failed":
+      case "send_failed":
       case "suspended":
         return { key: err.message };
     }
@@ -72,19 +76,20 @@ function toAuthError(err: unknown): AuthError {
   return { key: "generic" };
 }
 
-/** One action, three intents: send a code, resend it, verify it. */
+/** One action, four intents: send a code, resend it (same channel or "sms"), verify it. */
 export async function loginAction(prev: LoginState, form: FormData): Promise<LoginState> {
   const intent = String(form.get("intent") ?? "send");
   const locale = formLocale(form);
 
-  if (intent === "send" || intent === "resend") {
+  if (intent === "send" || intent === "resend" || intent === "sms") {
     const phone = String(form.get("phone") ?? prev.phone ?? "");
+    const channel = intent === "sms" ? "sms" : intent === "resend" ? (prev.channel ?? "whatsapp") : "whatsapp";
     try {
-      const r = await requestOtp({ phone, ip: await clientIp(), locale });
-      return { step: "code", phone: r.phone, resendAt: Date.now() + r.resendInSeconds * 1000 };
+      const r = await requestOtp({ phone, ip: await clientIp(), locale, channel });
+      return { step: "code", phone: r.phone, resendAt: Date.now() + r.resendInSeconds * 1000, channel: r.channel, smsAvailable: r.smsAvailable };
     } catch (err) {
       const error = toAuthError(err);
-      if (intent === "resend") return { ...prev, error };
+      if (intent !== "send") return { ...prev, error };
       // A cooldown on first send means a code was already sent: go to the code step.
       if (error.key === "cooldown" && prev.phone) return { ...prev, step: "code", error };
       return { step: "phone", phone, error };

@@ -3,7 +3,8 @@ import { db, type Db } from "@/server/db";
 import { auditLog, otpCodes, users } from "@/server/db/schema";
 import { decideSend, generateCode, hashCode, hashIp, isWellFormedCode, OTP_POLICY } from "@/server/domain/otp";
 import { AppError } from "@/server/errors";
-import { getMessagingProvider } from "@/server/providers/messaging";
+import { getMessagingProvider, smsAvailable } from "@/server/providers/messaging";
+import { reportError } from "@/server/observability";
 import { safeEqual } from "@/server/providers/payments/crypto";
 import { env } from "@/lib/env";
 import { normalizeCameroonMobile } from "@/lib/phone";
@@ -14,14 +15,18 @@ const SMS_TEXT = {
   en: (code: string) => `Cite237: your login code is ${code}. It expires in ${OTP_POLICY.ttlMinutes} min. Never share it.`,
 };
 
-export type RequestOtpResult = { phone: string; resendInSeconds: number };
+/** WhatsApp "Authentication" template (body text is written by Meta; see docs/WHATSAPP_TEMPLATES.md). */
+export const LOGIN_CODE_TEMPLATE = "cite237_code";
+
+export type OtpChannel = "whatsapp" | "sms";
+export type RequestOtpResult = { phone: string; resendInSeconds: number; channel: OtpChannel; smsAvailable: boolean };
 
 /**
  * Sends a login code. Same response whether or not the number has an account
  * (no account enumeration). Limited per phone and per IP.
  */
 export async function requestOtp(
-  input: { phone: string; ip: string; locale: "fr" | "en" },
+  input: { phone: string; ip: string; locale: "fr" | "en"; channel?: OtpChannel },
   database: Db = db,
   now = new Date(),
 ): Promise<RequestOtpResult> {
@@ -70,14 +75,44 @@ export async function requestOtp(
       createdAt: now,
     });
 
-    // Send inside the transaction: if the SMS provider fails, the code (and the rate-limit slot) is rolled back.
-    try {
-      await getMessagingProvider().send({ to: phone, channel: "sms", text: SMS_TEXT[input.locale](code) });
-    } catch {
-      throw new AppError("provider_unavailable", "sms_failed");
-    }
-    return { phone, resendInSeconds: OTP_POLICY.resendCooldownSeconds };
+    // Send inside the transaction: if every channel fails, the code (and the rate-limit slot) is rolled back.
+    const channel = await sendLoginCode(phone, code, input.locale, input.channel ?? "whatsapp");
+    return { phone, resendInSeconds: OTP_POLICY.resendCooldownSeconds, channel, smsAvailable: smsAvailable() };
   });
+}
+
+/**
+ * WhatsApp first (about 3 FCFA a code), SMS when WhatsApp refuses the message or when the person asks for SMS.
+ * Note: WhatsApp accepts messages to numbers without WhatsApp and reports the failure later, so the
+ * "Recevoir par SMS" button on the code screen is the main fallback; this only covers immediate refusals.
+ */
+async function sendLoginCode(phone: string, code: string, locale: "fr" | "en", preferred: OtpChannel): Promise<OtpChannel> {
+  const text = SMS_TEXT[locale](code);
+  const sms = smsAvailable();
+  if (preferred === "whatsapp" || !sms) {
+    try {
+      await getMessagingProvider("whatsapp").send({
+        to: phone,
+        channel: "whatsapp",
+        text,
+        template: { name: LOGIN_CODE_TEMPLATE, language: locale, params: [code], otpCode: code },
+      });
+      return "whatsapp";
+    } catch (err) {
+      if (!sms) {
+        void reportError(err, { where: "login code (whatsapp)" });
+        throw new AppError("provider_unavailable", "send_failed");
+      }
+      // Fall through to SMS.
+    }
+  }
+  try {
+    await getMessagingProvider("sms").send({ to: phone, channel: "sms", text });
+    return "sms";
+  } catch (err) {
+    void reportError(err, { where: "login code (sms)" });
+    throw new AppError("provider_unavailable", "send_failed");
+  }
 }
 
 export type VerifyOtpResult = { userId: string; token: string; expiresAt: Date; needsOnboarding: boolean; isNewUser: boolean };

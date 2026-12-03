@@ -10,8 +10,8 @@ Things only the owner can do:
 - **Lawyer review** of `/conditions` and `/confidentialite` (`src/content/legal.ts`).
 - **Data protection** (Law No. 2024/017): declare/get authorisation from the personal data protection authority before opening to the public; get approval if the server or storage is outside Cameroon.
 - **Notch Pay** account: test keys first, try every payment, then live keys.
-- **SMS provider** for login codes (still a mock today, codes appear only in the server log).
-- **WhatsApp Business** account and the 15 templates in `WHATSAPP_TEMPLATES.md`.
+- **WhatsApp (login codes and reminders):** connect the existing WhatsApp Business number through 360dialog, see section 8.
+- **SMS provider** as a backup for people without WhatsApp (recommended; `SMS_PROVIDER=none` runs WhatsApp-only).
 - **Photo storage** (S3 / Cloudflare R2) and an OCR provider: today photos are saved on the server's disk.
 
 ## 2. Settings (environment variables)
@@ -24,7 +24,8 @@ Copy `.env.example` to `.env` on the server and fill it in. Never commit `.env`.
 | `OTP_SECRET` | ≥ 32 random characters (`openssl rand -base64 48`) |
 | `CRON_SECRET` | ≥ 16 random characters, used by the cron jobs below |
 | `PAYMENT_PROVIDER=notchpay` + `NOTCHPAY_PUBLIC_KEY`, `NOTCHPAY_PRIVATE_KEY`, `NOTCHPAY_WEBHOOK_HASH` | Mobile Money |
-| `WHATSAPP_PROVIDER=cloud` + `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | WhatsApp messages |
+| `WHATSAPP_PROVIDER=360dialog` + `D360_API_KEY` | WhatsApp messages and login codes (or `cloud` + `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` for Meta directly) |
+| `SMS_PROVIDER` | SMS backup (`none` = WhatsApp only) |
 | `ERROR_ALERT_WEBHOOK_URL` | Slack / Discord / Google Chat webhook for error alerts (optional, recommended) |
 | `APP_ENV` | `production` or `staging`, shown in alerts |
 | `LEGAL_ENTITY`, `LEGAL_EMAIL` | Shown in the legal pages |
@@ -71,3 +72,13 @@ In the Notch Pay Business suite, set the webhook URL to `https://<domain>/api/we
 - **A customer paid but got nothing:** `/admin/paiements`, find their number, press "Revérifier auprès de l'opérateur".
 - **Abuse:** `/admin/utilisateurs` → suspend (logs the person out and hides their listings).
 - **A person asks for their data to be deleted:** they can do it themselves at `/compte/supprimer`. Staff accounts: `pnpm staff remove` first.
+
+## 8. Connecting the WhatsApp Business number (360dialog, "coexistence")
+**Never delete the WhatsApp Business app account or "migrate" the number**: that erases the chat history. Use coexistence:
+1. Update the WhatsApp Business app on the phone that holds the number.
+2. Create a 360dialog account and start onboarding. When asked, choose **"Connect your existing WhatsApp Business app"** and enter the number. Sign in with the Facebook / Meta Business account of the business.
+3. Confirm on the phone (WhatsApp shows a prompt / QR code). Wait until 360dialog shows the number as active.
+4. In 360dialog, create an **API key** for the number and put it in `.env` as `D360_API_KEY`, with `WHATSAPP_PROVIDER=360dialog`.
+5. Create the 16 templates of `WHATSAPP_TEMPLATES.md` (in 360dialog's template manager or Meta's WhatsApp Manager) and wait for approval. Login codes need `cite237_code` (category Authentication).
+6. Test: sign in on the site with your own number; the code should arrive in WhatsApp from the business number.
+7. Keep the phone: open the WhatsApp Business app at least every 13 days, or the connection stops.

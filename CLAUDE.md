@@ -30,9 +30,10 @@ Cite237 is a verified house and apartment listing platform for Cameroon, launchi
 - ✅ Phase 7 (revised): **Notch Pay** is the aggregator (DECISIONS 022). **Cite237 never holds rent money**: protected payments were built then removed (DECISIONS 023). Business model now: **Contacts subscription 1 500 FCFA / 7 days for everyone** (`CONTACTS_7D`, shown first) + **1 000 FCFA to publish each listing, once** (`PUBLISH_LISTING`, `listings.publish_paid_at`, `freeListingLimit` = 0; plans still cover their quota). All older products kept.
 - ✅ Phase 8: `/admin/reglages` (prices, "was" prices, on/off, 5 platform rules; seed no longer overwrites prices) and agent ID checks (`/compte/identite` upload → `/admin/identite` approve/refuse → "Agent vérifié" with Pro Agent) (DECISIONS 024).
 - ✅ Phase 9: launch hardening (DECISIONS 025). Security headers (CSP, HSTS on https), payment-prompt limits, error reporting (`ERROR_ALERT_WEBHOOK_URL`, phones masked), legal pages `/conditions` + `/confidentialite` (drafts, `LEGAL_ENTITY`/`LEGAL_EMAIL`), account deletion `/compte/supprimer` (anonymise), `pnpm db:backup` (restore tested), `pnpm launch:check`, runbook `docs/OPERATIONS.md`. Slow-3G LCP ≈ 2–2.5 s.
+- ✅ Login codes on WhatsApp first (Authentication template `cite237_code`), SMS as backup button; WhatsApp via **360dialog** on the owner's existing WhatsApp Business number (coexistence) (DECISIONS 026).
 - ⏭ **Next:** go-live work with real accounts (see "Before launch"), then map on search and PWA offline caching.
 - Not yet built: map on search, PWA offline caching.
-- Before launch (`pnpm launch:check` lists them): company name/RCCM + e-mail for the legal pages, lawyer review of the legal pages, declaration/authorisation with the personal data protection authority (Law 2024/017; approval if hosting outside Cameroon), Notch Pay account (test mode first) + keys + webhook, SMS provider, S3/R2 storage, OCR provider, WhatsApp Business account + 15 approved templates, owner decision on the 7-day Hunter Pass (1 000) vs the Contacts subscription (1 500) — now changeable in /admin/reglages.
+- Before launch (`pnpm launch:check` lists them): company name/RCCM + e-mail for the legal pages, lawyer review of the legal pages, declaration/authorisation with the personal data protection authority (Law 2024/017; approval if hosting outside Cameroon), Notch Pay account (test mode first) + keys + webhook, 360dialog coexistence onboarding of the owner's WhatsApp Business number + `D360_API_KEY` + 16 approved templates (see docs/OPERATIONS.md §8), SMS provider as backup (recommended), S3/R2 storage, OCR provider, owner decision on the 7-day Hunter Pass (1 000) vs the Contacts subscription (1 500) — now changeable in /admin/reglages.
 - Open business items: test every Notch Pay call in its test mode; grant plan-included boost days automatically; OCR worker and photo watermarking; legal review of terms, refunds and VAT.
 
 ## Stack and conventions
@@ -56,7 +57,7 @@ pnpm dev                          # http://localhost:3000 (PAYMENT_PROVIDER=mock
 pnpm check                        # typecheck → lint → tests → build  (MUST pass before every commit)
 pnpm test:e2e                     # Playwright (CHROME_PATH=/usr/bin/google-chrome if browsers can't download)
 ```
-Dev helpers: `GET /api/dev/last-sms?to=6XXXXXXXX&channel=whatsapp|sms` shows the last message the mock sent; `POST /api/dev/mock-payments/{reference}` with `{"outcome":"successful"}` simulates approving a Mobile Money prompt.
+Dev helpers: `GET /api/dev/last-sms?to=6XXXXXXXX[&channel=whatsapp|sms]` shows the last message the mock sent (login codes go to WhatsApp first); `POST /api/dev/mock-payments/{reference}` with `{"outcome":"successful"}` simulates approving a Mobile Money prompt.
 
 ## Working rules
 1. Work phase by phase. At the end of each phase, run `pnpm check` and the relevant E2E tests, show the results, then commit and push to `main` on `sakwenemb-ops/Cite237`.
