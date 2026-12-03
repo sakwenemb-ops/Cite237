@@ -54,3 +54,45 @@ Variables: {{1}} = tenant, {{2}} = phone, {{3}} = title, {{4}} = when
 
 - **fr:** Rappel Cite237 : {{1}} ({{2}}) vient visiter « {{3}} » le {{4}}.
 - **en:** Cite237 reminder: {{1}} ({{2}}) is coming to visit "{{3}}" on {{4}}.
+
+## `protected_held_tenant`
+
+Variables: {{1}} = amount, {{2}} = title, {{3}} = date, {{4}} = link
+
+- **fr:** Cite237 : paiement protégé reçu, {{1}} pour « {{2}} ». L'argent est gardé jusqu'à votre entrée dans le logement. Confirmez l'entrée ou signalez un problème avant le {{3}} : {{4}}
+- **en:** Cite237: protected payment received, {{1}} for "{{2}}". The money is held until you move in. Confirm move-in or report a problem before {{3}}: {{4}}
+
+## `protected_held_landlord`
+
+Variables: {{1}} = tenant, {{2}} = amount, {{3}} = title, {{4}} = date
+
+- **fr:** Cite237 : {{1}} a payé {{2}} pour « {{3}} ». L'argent vous sera versé dès qu'il confirme son entrée, au plus tard le {{4}} sauf litige.
+- **en:** Cite237: {{1}} paid {{2}} for "{{3}}". You'll be paid as soon as they confirm move-in, by {{4}} at the latest unless there's a dispute.
+
+## `protected_release_soon_tenant`
+
+Variables: {{1}} = amount, {{2}} = title, {{3}} = date, {{4}} = link
+
+- **fr:** Rappel Cite237 : les {{1}} payés pour « {{2}} » seront versés au propriétaire le {{3}}. Un problème ? Signalez-le avant : {{4}}
+- **en:** Cite237 reminder: the {{1}} paid for "{{2}}" will be paid to the owner on {{3}}. A problem? Report it before then: {{4}}
+
+## `protected_dispute_landlord`
+
+Variables: {{1}} = tenant, {{2}} = title, {{3}} = amount
+
+- **fr:** Cite237 : {{1}} a signalé un problème pour « {{2}} ». Les {{3}} restent bloqués pendant que Cite237 examine. Nous vous appellerons.
+- **en:** Cite237: {{1}} reported a problem with "{{2}}". The {{3}} stay on hold while Cite237 reviews it. We'll call you.
+
+## `protected_paid_out`
+
+Variables: {{1}} = amount, {{2}} = title, {{3}} = phone
+
+- **fr:** Cite237 : {{1}} envoyés sur votre Mobile Money {{3}} pour « {{2}} ».
+- **en:** Cite237: {{1}} sent to your Mobile Money {{3}} for "{{2}}".
+
+## `protected_decision`
+
+Variables: {{1}} = title, {{2}} = outcome
+
+- **fr:** Cite237 : décision pour le paiement protégé « {{1}} » : {{2}}
+- **en:** Cite237: decision on the protected payment for "{{1}}": {{2}}

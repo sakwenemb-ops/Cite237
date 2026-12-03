@@ -62,6 +62,15 @@ export const DEFAULT_SETTINGS = {
   bypassStrikesBeforeReview: 3,
   /** Booking a visit counts as contacting the owner: it needs the contact unlocked (pass or credit). */
   viewingRequiresUnlock: true,
+  /** Protected payments stay OFF until the legal check and the Notch Pay agreement are done (DECISIONS 022). */
+  protectedPaymentsEnabled: false,
+  /** Paid by the tenant on top; the landlord receives the full amount (DECISIONS 006). */
+  protectedFeePercent: 3,
+  /** Paid out to the landlord this long after payment if the tenant neither confirms nor disputes. */
+  protectedHoldDays: 7,
+  protectedMinXaf: 10_000,
+  /** Mobile Money wallets cap single transactions; keep under the operators' limits. */
+  protectedMaxXaf: 1_000_000,
 } as const;
 
 export type SettingKey = keyof typeof DEFAULT_SETTINGS;

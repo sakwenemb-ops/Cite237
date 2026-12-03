@@ -38,3 +38,8 @@ export function maskedPhone(): string {
 export function whatsappLink(e164: string, message: string): string {
   return `https://wa.me/${toAggregatorMsisdn(e164)}?text=${encodeURIComponent(message)}`;
 }
+
+/** "+237677123456" → "+237 6 77 12 34 56" (other formats returned unchanged). */
+export function formatPhone(e164: string): string {
+  return e164.replace(/^\+237(\d)(\d{2})(\d{2})(\d{2})(\d{2})$/, "+237 $1 $2 $3 $4 $5");
+}

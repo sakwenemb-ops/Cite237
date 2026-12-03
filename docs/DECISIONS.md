@@ -115,3 +115,16 @@ next-intl with `localePrefix: "as-needed"` and localised paths (`/tarifs` ↔ `/
 - **Cron:** `GET /api/cron/notifications` every 5 minutes with `Authorization: Bearer $CRON_SECRET` (reminders, expiry, sending and retries).
 - **WhatsApp provider:** Meta WhatsApp Cloud API (`WHATSAPP_PROVIDER=cloud`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION`, default v26.0). Messages that start a conversation must be approved templates (category Utility, FR and EN). `docs/WHATSAPP_TEMPLATES.md` lists them, generated from the code (`pnpm whatsapp:templates`; a test fails if it is out of date).
 - Before launch: create the WhatsApp Business account, get the 7 templates approved, and choose an SMS provider (SMS is still the mock).
+
+## 022 — Notch Pay, and protected payments (Phase 7)
+- **Payment aggregator: Notch Pay** (product owner's choice, replaces "to be decided" in 007). It is used for all collections (contact credits, passes, boosts, plans) and for protected payments. CamPay and Fapshi adapters stay in the code but are not used.
+  - Collect: `POST /payments` then `PUT /payments/{reference}` with `channel` `cm.mtn` / `cm.orange` and the phone as digits (`2376…`). Status: `GET /payments/{reference}`.
+  - Payouts: `POST /transfers` (needs the private key in `X-Grant`), status `GET /transfers/{reference}`.
+  - Webhooks: `POST /api/webhooks/payments/notchpay`, header `x-notch-signature` = HMAC-SHA256 of the raw body with the webhook hash. Still only a signal: we always re-read the status.
+  - ⚠ Field names follow the public docs; every call must be tried in Notch Pay's test mode before going live.
+- **Protected payment** (optional for each deposit or rent payment): the tenant pays amount + **3%** by Mobile Money; Cite237 holds it; it goes to the landlord when the tenant confirms move-in, or **automatically after 7 days** (reminder the day before). A tenant can report a problem before then; the money is frozen and an admin decides: pay the landlord, refund everything (fee included), or split.
+- **Rules:** only after a confirmed/completed visit (never pay without visiting); only to landlords who saved a payout number on their account (that is their opt-in); 10 000 to 1 000 000 FCFA per payment (Mobile Money limits); one open payment per tenant per listing. All amounts in settings.
+- **Payouts go out as Notch Pay transfers**, also refunds (sent to the number that paid), so every movement is trackable the same way. Transfer fees are paid by Cite237. Failed sends are retried 5 times, then an admin can retry with a new reference.
+- **Ledger:** `ledger_entries` is double-entry and append-only (a database trigger refuses changes and deletions). Accounts: Notch Pay balance, held, owed to landlord, owed to tenant, Cite237 fees. Tests check every path ends with nothing held or owed.
+- **OFF by default** (`protectedPaymentsEnabled=false`). Holding other people's money may need a licence or a specific agreement under CEMAC/COBAC rules. Turn it on only after (1) a lawyer confirms the set-up and (2) Notch Pay confirms in writing that holding and paying out marketplace funds this way is allowed on the account. Until then the admin page says it is off and listings don't show it.
+- Cron: `GET /api/cron/protected-payments` every 5 minutes (pending collections, reminders, automatic release, payouts).

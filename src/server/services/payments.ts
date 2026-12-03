@@ -7,6 +7,7 @@ import { getPaymentProvider, ProviderError, type IncomingWebhook, type ProviderN
 import { detectNetwork, normalizeCameroonMobile } from "@/lib/phone";
 import { fulfillPurchase } from "./fulfillment";
 import { getSetting } from "./settings";
+import { handleProtectedSignal } from "./protected";
 
 export type StartPurchaseInput = {
   userId: string;
@@ -264,6 +265,19 @@ export async function handlePaymentWebhook(
     : [];
 
   if (!payment) {
+    // Not a catalogue purchase: maybe a protected payment or one of its payouts (transfer webhooks).
+    try {
+      if (await handleProtectedSignal(providerName, verified.providerReference, verified.externalReference, database)) {
+        await markEvent(database, eventId, null);
+        return { httpStatus: 200, result: "processed" };
+      }
+    } catch (err) {
+      await database
+        .update(webhookEvents)
+        .set({ processingError: err instanceof Error ? err.message.slice(0, 300) : "error" })
+        .where(eq(webhookEvents.id, eventId));
+      return { httpStatus: 500, result: "retry_later" };
+    }
     await markEvent(database, eventId, "unknown_reference");
     return { httpStatus: 200, result: "unknown_reference" };
   }

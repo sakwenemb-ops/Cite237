@@ -59,6 +59,13 @@ export const verificationStatus = pgEnum("verification_status", [
   "rejected",
   "cancelled",
 ]);
+export const protectedStatus = pgEnum("protected_status", ["pending_payment", "failed", "held", "disputed", "settling", "settled"]);
+export const protectedResolution = pgEnum("protected_resolution", ["released", "refunded", "partial"]);
+export const releaseTrigger = pgEnum("release_trigger", ["move_in", "auto", "admin"]);
+export const disputeReason = pgEnum("dispute_reason", ["not_as_listed", "no_keys", "fake_landlord", "other"]);
+export const payoutKind = pgEnum("payout_kind", ["release", "refund"]);
+export const payoutStatus = pgEnum("payout_status", ["pending", "processing", "complete", "failed"]);
+export const ledgerAccount = pgEnum("ledger_account", ["provider_clearing", "escrow_held", "landlord_payable", "platform_revenue", "tenant_refunds"]);
 export const viewingStatus = pgEnum("viewing_status", ["requested", "confirmed", "declined", "cancelled", "completed", "no_show"]);
 export const notifyChannel = pgEnum("notify_channel", ["whatsapp", "sms"]);
 export const notificationStatus = pgEnum("notification_status", ["queued", "sent", "failed"]);
@@ -86,6 +93,9 @@ export const users = pgTable("users", {
   bypassStrikes: integer("bypass_strikes").notNull().default(0),
   /** Where confirmations and reminders go. WhatsApp first; SMS is the fallback either way. */
   notifyChannel: notifyChannel("notify_channel").notNull().default("whatsapp"),
+  /** Mobile Money number where protected payments are paid out (landlords/agents). Setting it = opting in. */
+  payoutPhone: text("payout_phone"),
+  payoutName: text("payout_name"),
   /** Set when the user has chosen a role and given a name. */
   onboardedAt: ts("onboarded_at"),
   lastLoginAt: ts("last_login_at"),
@@ -342,6 +352,113 @@ export const notifications = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("notifications_due_idx").on(t.status, t.nextAttemptAt)],
+);
+
+/* ───────────────────────── Protected payments ───────────────────────── */
+
+/**
+ * A deposit/rent paid by a house hunter through Cite237 and held until move-in.
+ * Amounts: rentAmount goes to the landlord, feeAmount (3%) is Cite237's, totalAmount = what the tenant pays.
+ */
+export const protectedPayments = pgTable(
+  "protected_payments",
+  {
+    id: id(),
+    reference: uuid("reference").notNull().unique().defaultRandom(),
+    listingId: uuid("listing_id").notNull().references(() => listings.id),
+    tenantId: uuid("tenant_id").notNull().references(() => users.id),
+    landlordId: uuid("landlord_id").notNull().references(() => users.id),
+    covers: text("covers").notNull(),
+    rentAmount: integer("rent_amount").notNull(),
+    feeAmount: integer("fee_amount").notNull(),
+    totalAmount: integer("total_amount").notNull(),
+    provider: paymentProvider("provider").notNull(),
+    providerReference: text("provider_reference"),
+    idempotencyKey: text("idempotency_key").notNull(),
+    payerPhone: text("payer_phone").notNull(),
+    network: mobileNetwork("network").notNull().default("unknown"),
+    /** Snapshot of where the landlord is paid, at payment time. */
+    payoutPhone: text("payout_phone").notNull(),
+    status: protectedStatus("status").notNull().default("pending_payment"),
+    failureReason: text("failure_reason"),
+    heldAt: ts("held_at"),
+    releaseDueAt: ts("release_due_at"),
+    releaseTrigger: releaseTrigger("release_trigger"),
+    resolution: protectedResolution("resolution"),
+    refundAmount: integer("refund_amount"),
+    resolvedBy: uuid("resolved_by").references(() => users.id),
+    resolutionNote: text("resolution_note"),
+    reminderSentAt: ts("reminder_sent_at"),
+    lastCheckedAt: ts("last_checked_at"),
+    settledAt: ts("settled_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("protected_tenant_idem_uq").on(t.tenantId, t.idempotencyKey),
+    index("protected_status_idx").on(t.status, t.releaseDueAt),
+    index("protected_landlord_idx").on(t.landlordId, t.createdAt),
+    check("protected_amounts", sql`${t.totalAmount} = ${t.rentAmount} + ${t.feeAmount} and ${t.rentAmount} > 0 and ${t.feeAmount} >= 0`),
+  ],
+);
+
+export const disputes = pgTable(
+  "disputes",
+  {
+    id: id(),
+    protectedPaymentId: uuid("protected_payment_id").notNull().references(() => protectedPayments.id),
+    openedBy: uuid("opened_by").notNull().references(() => users.id),
+    reason: disputeReason("reason").notNull(),
+    description: text("description").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("disputes_payment_uq").on(t.protectedPaymentId)],
+);
+
+/** Money sent out of Cite237's Notch Pay balance: to the landlord (release) or back to the tenant (refund). */
+export const payouts = pgTable(
+  "payouts",
+  {
+    id: id(),
+    protectedPaymentId: uuid("protected_payment_id").notNull().references(() => protectedPayments.id),
+    kind: payoutKind("kind").notNull(),
+    /** Our reference sent to the provider; also the idempotency key there. */
+    reference: uuid("reference").notNull().unique().defaultRandom(),
+    recipientPhone: text("recipient_phone").notNull(),
+    amount: integer("amount").notNull(),
+    provider: paymentProvider("provider").notNull(),
+    providerReference: text("provider_reference"),
+    status: payoutStatus("status").notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    completedAt: ts("completed_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("payouts_one_per_kind_uq").on(t.protectedPaymentId, t.kind),
+    index("payouts_status_idx").on(t.status),
+    check("payouts_amount", sql`${t.amount} > 0`),
+  ],
+);
+
+/**
+ * Double-entry ledger, append-only (a database trigger refuses UPDATE and DELETE).
+ * Every posting is a pair: one debit and one credit of the same amount, so all accounts always sum to zero.
+ */
+export const ledgerEntries = pgTable(
+  "ledger_entries",
+  {
+    id: id(),
+    protectedPaymentId: uuid("protected_payment_id").notNull().references(() => protectedPayments.id),
+    postingId: uuid("posting_id").notNull(),
+    account: ledgerAccount("account").notNull(),
+    /** +amount = debit, -amount = credit. */
+    amount: integer("amount").notNull(),
+    memo: text("memo").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("ledger_payment_idx").on(t.protectedPaymentId), index("ledger_account_idx").on(t.account)],
 );
 
 /* ───────────────────────── Catalogue ───────────────────────── */

@@ -26,6 +26,9 @@ export const routing = defineRouting({
     "/admin/annonces": { fr: "/admin/annonces", en: "/admin/listings" },
     "/admin/utilisateurs": { fr: "/admin/utilisateurs", en: "/admin/users" },
     "/admin/paiements": { fr: "/admin/paiements", en: "/admin/payments" },
+    "/admin/proteges": { fr: "/admin/proteges", en: "/admin/protected" },
+    "/paiement-protege/nouveau": { fr: "/paiement-protege/nouveau", en: "/protected-payment/new" },
+    "/paiement-protege/[reference]": { fr: "/paiement-protege/[reference]", en: "/protected-payment/[reference]" },
     "/admin/verifications": "/admin/verifications",
   },
 });

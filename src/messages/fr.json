@@ -456,7 +456,8 @@
       "listings": "Annonces",
       "verifications": "Vérifications",
       "users": "Utilisateurs",
-      "payments": "Paiements"
+      "payments": "Paiements",
+      "protected": "Protégés"
     },
     "todoTitle": "À traiter",
     "todoEmpty": "Rien en attente. Tout est à jour.",
@@ -505,7 +506,17 @@
       "viewing_cancelled": "visite annulée",
       "viewing_completed": "visite faite",
       "viewing_no_show": "absent à la visite",
-      "viewing_expired": "demande de visite expirée"
+      "viewing_expired": "demande de visite expirée",
+      "protected_started": "paiement protégé commencé",
+      "protected_held": "paiement protégé reçu et gardé",
+      "protected_amount_mismatch": "paiement protégé refusé (montant incorrect)",
+      "protected_released": "paiement protégé versé au propriétaire",
+      "protected_refunded": "paiement protégé remboursé",
+      "protected_partial": "paiement protégé partagé",
+      "protected_disputed": "litige ouvert",
+      "protected_settled": "paiement protégé terminé",
+      "payout_failed": "versement échoué",
+      "payout_retried": "versement relancé"
     },
     "heldTitle": "{count, plural, =0 {Annonces retenues} one {# annonce retenue} other {# annonces retenues}}",
     "heldHint": "Annonces de comptes qui ont essayé plusieurs fois de mettre un numéro dans le texte. Elles ne sont pas visibles tant que vous ne les validez pas.",
@@ -664,6 +675,169 @@
       "too_early": "Possible seulement après l'heure de la visite.",
       "invalid_transition": "Déjà traité. Rechargez la page.",
       "forbidden": "Action non autorisée."
+    }
+  },
+  "Protected": {
+    "boxTitle": "Payer la caution en sécurité",
+    "boxIntro": "Payez par Mobile Money via Cite237 : l'argent est gardé jusqu'à votre entrée dans le logement, puis versé au propriétaire. En cas de problème, Cite237 tranche. Frais : {percent} %.",
+    "boxCta": "Payer de façon protégée",
+    "notYet": {
+      "visit_first": "Possible après une visite confirmée de ce logement : on ne paie jamais sans avoir visité.",
+      "landlord_not_ready": "Ce propriétaire n'accepte pas encore le paiement protégé.",
+      "already_open": "Vous avez déjà un paiement protégé en cours pour ce logement (voir Mon compte).",
+      "disabled": "Le paiement protégé n'est pas encore ouvert.",
+      "own_listing": "C'est votre annonce.",
+      "not_live": "Cette annonce n'est plus en ligne."
+    },
+    "newTitle": "Paiement protégé",
+    "forListing": "Pour :",
+    "step1": "Vous payez par MTN ou Orange Money.",
+    "step2": "Cite237 garde l'argent. Le propriétaire est prévenu.",
+    "step3": "Vous entrez dans le logement et confirmez : il est payé. Un problème ? Signalez-le, l'argent reste bloqué.",
+    "covers": "Ce que vous payez",
+    "coversOptions": {
+      "deposit": "Caution",
+      "deposit_first_month": "Caution + 1er mois",
+      "rent": "Loyer",
+      "other": "Autre (convenu avec le propriétaire)"
+    },
+    "amountLabel": "Montant convenu avec le propriétaire (FCFA)",
+    "amountHint": "Entre {min} et {max} FCFA.",
+    "toLandlord": "Pour le propriétaire",
+    "fee": "Frais Cite237 ({percent} %)",
+    "youPay": "Vous payez",
+    "payFrom": "Payer depuis le numéro",
+    "payFromHint": "Vous recevrez une demande de validation sur ce téléphone.",
+    "payButton": "Payer {amount} FCFA",
+    "payButtonEmpty": "Entrez le montant",
+    "pageTitle": "Paiement protégé",
+    "feeShort": "Frais Cite237",
+    "totalPaid": "Total payé",
+    "landlord": "Propriétaire",
+    "tenant": "Locataire",
+    "approveOnPhone": "Validez le paiement sur votre téléphone.",
+    "approveHint": "Composez *126# (MTN) ou #150# (Orange) si la demande n'apparaît pas. Cette page se met à jour seule.",
+    "testMode": "Mode test : simuler la réponse du téléphone",
+    "simulateOk": "Simuler : validé",
+    "simulateFail": "Simuler : refusé",
+    "failedTitle": "Le paiement n'a pas abouti. Aucun argent n'a été pris.",
+    "tryAgain": "Réessayer",
+    "heldTenant": "Argent reçu et gardé par Cite237. Il sera versé au propriétaire quand vous confirmez votre entrée, ou automatiquement le {date} si vous ne signalez rien.",
+    "heldLandlord": "Le locataire a payé. Vous serez payé dès qu'il confirme son entrée, au plus tard le {date} sauf litige.",
+    "payoutTo": "Versement sur {phone}.",
+    "iMovedIn": "Je suis entré dans le logement",
+    "reportProblem": "Signaler un problème",
+    "confirmText": "J'ai les clés et le logement correspond. Je demande à Cite237 de verser l'argent au propriétaire. Ce n'est pas annulable.",
+    "confirmRelease": "Verser au propriétaire",
+    "back": "Retour",
+    "whatsWrong": "Quel est le problème ?",
+    "reasons": {
+      "no_keys": "Je n'ai pas reçu les clés",
+      "not_as_listed": "Le logement ne correspond pas à l'annonce",
+      "fake_landlord": "Ce n'est pas le vrai propriétaire",
+      "other": "Autre"
+    },
+    "explain": "Expliquez ce qui s'est passé",
+    "disputeHint": "L'argent reste bloqué. Cite237 vous appelle, ainsi que le propriétaire, puis décide : remboursement, versement ou partage.",
+    "sendDispute": "Bloquer l'argent et signaler",
+    "disputedTitle": "Problème signalé : l'argent est bloqué.",
+    "disputedText": "Cite237 examine la situation et appelle les deux parties avant de décider.",
+    "outcome": {
+      "released": "Versé au propriétaire.",
+      "refunded": "Remboursé au locataire.",
+      "partial": "Partagé entre le locataire et le propriétaire."
+    },
+    "payoutKind": {
+      "release": "Au propriétaire",
+      "refund": "Remboursement"
+    },
+    "payoutStatus": {
+      "pending": "En attente",
+      "processing": "Envoi en cours",
+      "complete": "Reçu",
+      "failed": "Échec, nouvel essai par Cite237"
+    },
+    "status": {
+      "pending_payment": "À valider",
+      "failed": "Non abouti",
+      "held": "Argent gardé",
+      "disputed": "Bloqué (problème)",
+      "settling": "Versement en cours",
+      "settled": "Terminé"
+    },
+    "reference": "Référence : {ref}",
+    "myTitle": "Paiements protégés",
+    "payoutTitle": "Recevoir les paiements protégés",
+    "payoutHint": "Les locataires peuvent payer la caution via Cite237 ; vous la recevez sur ce numéro Mobile Money dès leur entrée (au plus tard 7 jours après). Sans numéro, le paiement protégé n'est pas proposé sur vos annonces.",
+    "payoutPhone": "Numéro MTN ou Orange Money",
+    "payoutName": "Nom du titulaire du compte",
+    "savePayout": "Enregistrer",
+    "featureOff": "Le paiement protégé est désactivé pour le public (réglage protectedPaymentsEnabled). Activez-le après la validation juridique et l'accord Notch Pay.",
+    "totals": {
+      "held": "Gardé en ce moment",
+      "owed": "À verser (en cours)",
+      "fees": "Frais encaissés",
+      "cash": "Solde théorique chez Notch Pay"
+    },
+    "filter": "Afficher",
+    "filters": {
+      "attention": "À traiter",
+      "held": "En cours",
+      "all": "Tous"
+    },
+    "adminEmpty": "Rien ici.",
+    "autoReleaseOn": "Versement automatique le {date}",
+    "decision": "Décision",
+    "decisions": {
+      "release": "Verser au propriétaire",
+      "refund": "Rembourser tout au locataire (frais compris)",
+      "partial": "Partager : rembourser une partie"
+    },
+    "refundAmount": "Montant remboursé au locataire (max {max})",
+    "decisionNote": "Motif (envoyé aux deux parties)",
+    "applyDecision": "Appliquer la décision",
+    "retry": "Réessayer l'envoi",
+    "ledger": "Écritures comptables ({count})",
+    "accounts": {
+      "provider_clearing": "Notch Pay",
+      "escrow_held": "Gardé",
+      "landlord_payable": "Dû au propriétaire",
+      "platform_revenue": "Frais Cite237",
+      "tenant_refunds": "Dû au locataire"
+    },
+    "done": {
+      "moveInConfirmed": "Merci ! Le versement au propriétaire est lancé.",
+      "disputeOpened": "Signalé. L'argent est bloqué et Cite237 vous appellera.",
+      "payoutSaved": "Numéro de versement enregistré.",
+      "decided": "Décision appliquée. Les deux parties sont prévenues.",
+      "retried": "Nouvel envoi lancé."
+    },
+    "errors": {
+      "generic": "Ça n'a pas marché. Réessayez.",
+      "disabled": "Le paiement protégé n'est pas ouvert.",
+      "own_listing": "C'est votre annonce.",
+      "not_live": "Annonce plus en ligne.",
+      "landlord_not_ready": "Ce propriétaire n'accepte pas encore le paiement protégé.",
+      "visit_first": "Il faut d'abord une visite confirmée.",
+      "already_open": "Un paiement est déjà en cours pour ce logement.",
+      "amount_too_small": "Montant trop petit.",
+      "amount_too_large": "Montant trop élevé pour un paiement Mobile Money.",
+      "amount_invalid": "Montant invalide.",
+      "invalid_phone": "Numéro MTN ou Orange camerounais invalide.",
+      "invalid_covers": "Choisissez ce que vous payez.",
+      "provider_unavailable": "Le service de paiement ne répond pas. Réessayez dans un instant.",
+      "provider_no_payouts": "Le service de paiement configuré ne permet pas les versements.",
+      "invalid_reason": "Choisissez le problème.",
+      "describe_more": "Expliquez en quelques phrases (15 caractères minimum).",
+      "too_late": "Trop tard : l'argent a déjà été versé.",
+      "invalid_transition": "Déjà traité. Rechargez la page.",
+      "forbidden": "Action non autorisée.",
+      "note_required": "Indiquez un motif.",
+      "invalid_refund": "Le montant remboursé doit être inférieur au loyer.",
+      "already_decided": "Déjà traité.",
+      "admin_only": "Réservé aux administrateurs.",
+      "payout_name_required": "Indiquez le nom du titulaire.",
+      "confirm_box": "Cochez la case pour confirmer."
     }
   }
 }

@@ -16,6 +16,10 @@ import { getContactBalance } from "@/server/services/contact";
 import { getActivePlan } from "@/server/services/plans";
 import { pendingRequestCount } from "@/server/services/viewings";
 import { ChannelForm } from "@/components/visits/channel-form";
+import { PayoutForm } from "@/components/protected/small-forms";
+import { StatusBadge } from "@/components/protected/status-badge";
+import { myProtectedPayments } from "@/server/services/protected";
+import { formatXAF } from "@/lib/money";
 import { users } from "@/server/db/schema";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,15 +52,17 @@ async function Account() {
   const u = user!;
 
   const isPublisher = u.role === "landlord" || u.role === "agent";
-  const [t, tNav, tv, format, balance, plan, [prefs], pending] = await Promise.all([
+  const [t, tNav, tv, tp, format, balance, plan, [prefs], pending, protectedList] = await Promise.all([
     getTranslations("Auth"),
     getTranslations("Nav"),
     getTranslations("Visits"),
+    getTranslations("Protected"),
     getFormatter(),
     getContactBalance(u.id),
     getActivePlan(db, u.id),
-    db.select({ channel: users.notifyChannel }).from(users).where(eq(users.id, u.id)),
+    db.select({ channel: users.notifyChannel, payoutPhone: users.payoutPhone, payoutName: users.payoutName }).from(users).where(eq(users.id, u.id)),
     isPublisher ? pendingRequestCount(u.id) : Promise.resolve(0),
+    myProtectedPayments(u.id),
   ]);
   const [planProduct] = plan ? await db.select().from(products).where(eq(products.code, plan.productCode)) : [];
   const date = (d: Date) => format.dateTime(d, { day: "numeric", month: "long", year: "numeric" });
@@ -99,6 +105,31 @@ async function Account() {
         <Link href="/mes-annonces" className="flex items-center justify-between rounded-[var(--radius-card)] bg-taxi-100 p-4 font-bold text-ink ring-1 ring-taxi-400 hover:bg-taxi-400">
           {tv("pendingRequests", { count: pending })} <span aria-hidden>→</span>
         </Link>
+      )}
+
+      {protectedList.length > 0 && (
+        <section aria-labelledby="protected-list" className="space-y-2 rounded-[var(--radius-card)] bg-white p-5 ring-1 ring-line">
+          <h2 id="protected-list" className="font-bold text-ink">{tp("myTitle")}</h2>
+          <ul className="divide-y divide-line">
+            {protectedList.map((p) => (
+              <li key={p.id} className="py-2">
+                <Link href={{ pathname: "/paiement-protege/[reference]", params: { reference: p.reference } }} className="flex flex-wrap items-center gap-2 hover:underline">
+                  <StatusBadge status={p.status} />
+                  <span className="font-semibold text-ink">{formatXAF(p.tenantId === u.id ? p.totalAmount : p.rentAmount, locale)}</span>
+                  <span className="text-sm text-muted">{p.listingTitle}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {isPublisher && (
+        <section aria-labelledby="payout" className="space-y-2 rounded-[var(--radius-card)] bg-white p-5 ring-1 ring-line">
+          <h2 id="payout" className="font-bold text-ink">{tp("payoutTitle")}</h2>
+          <p className="text-sm text-muted">{tp("payoutHint")}</p>
+          <PayoutForm phone={prefs?.payoutPhone?.replace(/^\+237/, "") ?? null} name={prefs?.payoutName ?? null} />
+        </section>
       )}
 
       <section aria-labelledby="channel" className="space-y-2 rounded-[var(--radius-card)] bg-white p-5 ring-1 ring-line">

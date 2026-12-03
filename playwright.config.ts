@@ -15,6 +15,6 @@ export default defineConfig({
     reuseExistingServer: true,
     timeout: 180_000,
     // Production build with test-only settings: mock SMS allowed, fixed OTP secret.
-    env: { OTP_SECRET: "e2e-only-otp-secret-0123456789abcdef", ALLOW_MOCK_SMS: "true", ALLOW_MOCK_PAYMENTS: "true" },
+    env: { OTP_SECRET: "e2e-only-otp-secret-0123456789abcdef", ALLOW_MOCK_SMS: "true", ALLOW_MOCK_PAYMENTS: "true", MOCK_TRANSFERS_AUTOCOMPLETE: "true" },
   },
 });

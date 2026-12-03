@@ -36,6 +36,13 @@
       "when": 1796217667149,
       "tag": "0004_viewings_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796288866623,
+      "tag": "0005_protected_payments",
+      "breakpoints": true
     }
   ]
 }
