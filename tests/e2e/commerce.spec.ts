@@ -107,10 +107,10 @@ test("owners see their own number and can feature their listing", async ({ page 
 test("buying from the pricing page asks visitors to log in first, then returns to checkout", async ({ page }) => {
   await page.goto("/tarifs");
   await page.getByRole("link", { name: "Acheter" }).first().click();
-  await expect(page).toHaveURL(/\/connexion\?next=%2Fpaiement%3Fproduit%3DCONTACT_1$/);
+  await expect(page).toHaveURL(/\/connexion\?next=%2Fpaiement%3Fproduit%3DCONTACTS_7D$/);
   await completeLogin(page, { name: "Nadia Essomba" });
-  await expect(page).toHaveURL(/\/paiement\?produit=CONTACT_1$/);
-  await expect(page.getByRole("button", { name: /Payer 300\sFCFA/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/paiement\?produit=CONTACTS_7D$/);
+  await expect(page.getByRole("button", { name: /Payer 1\s500\sFCFA/ })).toBeVisible();
 });
 
 test("tenants can't buy agent plans", async ({ page }) => {

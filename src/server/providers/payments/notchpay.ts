@@ -7,17 +7,14 @@ import {
   type CollectResult,
   type IncomingWebhook,
   type PaymentProvider,
-  type PayoutProvider,
   type StatusResult,
-  type TransferRequest,
-  type TransferStatus,
   type VerifiedWebhook,
 } from "./types";
 
 export type NotchPayConfig = {
   baseUrl: string; // https://api.notchpay.co
   publicKey: string; // "Authorization" header
-  privateKey: string; // "X-Grant" header, needed for transfers
+  privateKey: string; // "X-Grant" header (privileged calls)
   webhookHash: string; // Business suite → Settings → API Keys → webhook hash
 };
 
@@ -35,23 +32,6 @@ function mapStatus(s: unknown): ProviderStatus {
       return "expired";
     default:
       return "pending";
-  }
-}
-
-function mapTransferStatus(s: unknown): TransferStatus {
-  switch (String(s ?? "").toLowerCase()) {
-    case "complete":
-    case "completed":
-      return "complete";
-    case "failed":
-    case "reversed":
-    case "canceled":
-    case "cancelled":
-      return "failed";
-    case "pending":
-      return "pending";
-    default: // sent, processing
-      return "processing";
   }
 }
 
@@ -73,7 +53,6 @@ function pick(obj: unknown): { id: string | null; data: Record<string, unknown> 
  * Notch Pay adapter (https://developer.notchpay.co).
  * Collect:   POST /payments (initialize) → PUT /payments/{reference} { channel: cm.mtn | cm.orange, data: { phone } }
  * Status:    GET  /payments/{reference}
- * Transfers: POST /transfers { amount, currency, description, recipient, channel, reference } → GET /transfers/{reference}
  * Webhooks:  header x-notch-signature = hex HMAC-SHA256(raw body, webhook hash); body { type, data }.
  * ⚠ Field names follow the public docs; confirm each call in the Notch Pay test mode before going live.
  */
@@ -84,13 +63,8 @@ export class NotchPayProvider implements PaymentProvider {
     private readonly fetchImpl: typeof fetch = fetch,
   ) {}
 
-  private headers(grant = false): HeadersInit {
-    return {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      Authorization: this.cfg.publicKey,
-      ...(grant ? { "X-Grant": this.cfg.privateKey } : {}),
-    };
+  private headers(): HeadersInit {
+    return { "Content-Type": "application/json", Accept: "application/json", Authorization: this.cfg.publicKey };
   }
 
   private async call(path: string, init: RequestInit, what: string): Promise<Record<string, unknown>> {
@@ -147,35 +121,6 @@ export class NotchPayProvider implements PaymentProvider {
       failureReason: t.status === "failed" ? String(t.message ?? "failed") : undefined,
     };
   }
-
-  readonly payouts: PayoutProvider = {
-    transfer: async (req: TransferRequest) => {
-      const json = await this.call(
-        "/transfers",
-        {
-          method: "POST",
-          headers: this.headers(true),
-          body: JSON.stringify({
-            amount: req.amountXaf,
-            currency: "XAF",
-            description: req.description,
-            recipient: digits(req.phone),
-            channel: channelFor(req.phone),
-            reference: req.reference,
-          }),
-        },
-        "transfer",
-      );
-      const t = pick(json.transfer);
-      if (!t.id) throw new ProviderError("notchpay transfer: missing reference", "notchpay", false);
-      return { providerReference: t.id, status: t.data.status ? mapTransferStatus(t.data.status) : "pending" };
-    },
-    getTransferStatus: async (providerReference: string) => {
-      const json = await this.call(`/transfers/${encodeURIComponent(providerReference)}`, { headers: this.headers(true) }, "transfer status");
-      const t = pick(json.transfer).data;
-      return { status: mapTransferStatus(t.status), failureReason: t.status === "failed" || t.status === "reversed" ? String(t.message ?? t.status) : undefined };
-    },
-  };
 
   async verifyWebhook({ rawBody, headers }: IncomingWebhook): Promise<VerifiedWebhook> {
     const sig = headers.get("x-notch-signature") ?? "";

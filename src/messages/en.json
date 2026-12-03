@@ -26,7 +26,7 @@
     "searchButton": "Search",
     "featuredTitle": "Featured",
     "latestTitle": "Latest listings",
-    "emptyListings": "The first listings are coming soon. Own a property? List it for free.",
+    "emptyListings": "The first listings are coming soon. Own a property? List it for 1,000 FCFA.",
     "loading": "Loading listings…",
     "howTitle": "How it works",
     "how1Title": "Browse for free",
@@ -36,7 +36,7 @@
     "how3Title": "Visit with confidence",
     "how3Text": "Moderated listings and verified agents. Report any abuse.",
     "ownerTitle": "Got a place to rent out?",
-    "ownerText": "List 2 properties for free. Feature them from 1,000 FCFA.",
+    "ownerText": "List your property for 1,000 FCFA. House hunters see your contact with the Contacts subscription.",
     "ownerCta": "List a property",
     "pickNeighbourhood": "Pick a neighbourhood",
     "allNeighbourhoods": "All neighbourhoods",
@@ -64,10 +64,10 @@
   "Pricing": {
     "title": "Launch prices for everyone",
     "subtitle": "Pay with MTN Mobile Money or Orange Money. No automatic renewals.",
-    "tenants": "For house hunters",
+    "tenants": "See owners' contacts",
     "boosts": "Feature a listing",
     "plans": "Plans for landlords and agents",
-    "free": "Free: browse every listing and publish 2 listings.",
+    "free": "Free: browse every listing. See contacts: 1,500 FCFA for 7 days. Publish: 1,000 FCFA per listing.",
     "days": "{count, plural, one {# day} other {# days}}",
     "contacts": "{count, plural, one {# contact} other {# contacts}}",
     "unlimitedListings": "Unlimited listings",
@@ -81,7 +81,9 @@
     "perDay": "{price} per day",
     "pay": "Pay with MTN MoMo or Orange Money",
     "buy": "Buy",
-    "boostFromListing": "From your listing's page"
+    "boostFromListing": "From your listing's page",
+    "publishing": "Publish a listing",
+    "publishFromListing": "From your listing's page"
   },
   "Footer": {
     "tagline": "Trust first, for renting in Cameroon.",
@@ -133,7 +135,7 @@
       },
       "landlord": {
         "title": "A landlord",
-        "text": "List my properties, 2 free listings."
+        "text": "List my properties, 1,000 FCFA per listing."
       },
       "agent": {
         "title": "An estate agent",
@@ -161,7 +163,7 @@
     "noPass": "No active Pass",
     "plan": "Plan",
     "planUntil": "{name}, until {date}",
-    "freePlan": "Free: 2 active listings",
+    "freePlan": "No plan: 1,000 FCFA per published listing",
     "seePricing": "See offers",
     "logout": "Log out",
     "loading": "Loading…"
@@ -300,7 +302,7 @@
     "pendingReview": "Under review",
     "rejectedPhoto": "Refused (number visible)",
     "publish": "Publish listing",
-    "publishHint": "Free within your active-listing limit.",
+    "publishHint": "Included in your plan.",
     "pause": "Pause",
     "resume": "Put back online",
     "markRented": "Mark as rented",
@@ -325,7 +327,11 @@
       "corrupt": "This file isn't a valid image.",
       "too_many_photos": "12 photos maximum.",
       "generic": "Something went wrong. Try again."
-    }
+    },
+    "payToPublish": "Pay 1,000 FCFA and publish",
+    "payToPublishHint": "One-time payment for this listing, by MTN or Orange Money. It goes live as soon as the payment is confirmed (with at least one photo).",
+    "orPlan": "Or take a plan that includes several listings",
+    "quotaPaid": "{live, plural, =0 {No listings live} one {# listing live} other {# listings live}} · publishing: 1,000 FCFA per listing"
   },
   "Verify": {
     "ownerTitle": "Cite237 verification",
@@ -456,8 +462,7 @@
       "listings": "Listings",
       "verifications": "Verifications",
       "users": "Users",
-      "payments": "Payments",
-      "protected": "Protected"
+      "payments": "Payments"
     },
     "todoTitle": "To do",
     "todoEmpty": "Nothing waiting. All caught up.",
@@ -507,16 +512,7 @@
       "viewing_completed": "visit done",
       "viewing_no_show": "no-show at visit",
       "viewing_expired": "visit request expired",
-      "protected_started": "protected payment started",
-      "protected_held": "protected payment received and held",
-      "protected_amount_mismatch": "protected payment refused (wrong amount)",
-      "protected_released": "protected payment released to owner",
-      "protected_refunded": "protected payment refunded",
-      "protected_partial": "protected payment split",
-      "protected_disputed": "dispute opened",
-      "protected_settled": "protected payment settled",
-      "payout_failed": "payout failed",
-      "payout_retried": "payout retried"
+      "listing_publish_paid": "listing publication paid"
     },
     "heldTitle": "{count, plural, =0 {Listings on hold} one {# listing on hold} other {# listings on hold}}",
     "heldHint": "Listings from accounts that repeatedly tried to put a phone number in the text. They stay hidden until you approve them.",
@@ -675,169 +671,6 @@
       "too_early": "Only possible after the visit time.",
       "invalid_transition": "Already handled. Reload the page.",
       "forbidden": "Not allowed."
-    }
-  },
-  "Protected": {
-    "boxTitle": "Pay the deposit safely",
-    "boxIntro": "Pay by Mobile Money through Cite237: the money is held until you move in, then paid to the owner. If something goes wrong, Cite237 decides. Fee: {percent}%.",
-    "boxCta": "Pay with protection",
-    "notYet": {
-      "visit_first": "Available after a confirmed visit of this home: never pay without visiting.",
-      "landlord_not_ready": "This owner doesn't accept protected payment yet.",
-      "already_open": "You already have a protected payment in progress for this home (see My account).",
-      "disabled": "Protected payment isn't open yet.",
-      "own_listing": "This is your listing.",
-      "not_live": "This listing is no longer live."
-    },
-    "newTitle": "Protected payment",
-    "forListing": "For:",
-    "step1": "You pay by MTN or Orange Money.",
-    "step2": "Cite237 holds the money. The owner is told.",
-    "step3": "You move in and confirm: they get paid. A problem? Report it and the money stays on hold.",
-    "covers": "What you're paying",
-    "coversOptions": {
-      "deposit": "Deposit",
-      "deposit_first_month": "Deposit + first month",
-      "rent": "Rent",
-      "other": "Other (agreed with the owner)"
-    },
-    "amountLabel": "Amount agreed with the owner (FCFA)",
-    "amountHint": "Between {min} and {max} FCFA.",
-    "toLandlord": "For the owner",
-    "fee": "Cite237 fee ({percent}%)",
-    "youPay": "You pay",
-    "payFrom": "Pay from number",
-    "payFromHint": "You'll get an approval request on this phone.",
-    "payButton": "Pay {amount} FCFA",
-    "payButtonEmpty": "Enter the amount",
-    "pageTitle": "Protected payment",
-    "feeShort": "Cite237 fee",
-    "totalPaid": "Total paid",
-    "landlord": "Owner",
-    "tenant": "Tenant",
-    "approveOnPhone": "Approve the payment on your phone.",
-    "approveHint": "Dial *126# (MTN) or #150# (Orange) if the request doesn't show. This page updates by itself.",
-    "testMode": "Test mode: simulate the phone's answer",
-    "simulateOk": "Simulate: approved",
-    "simulateFail": "Simulate: refused",
-    "failedTitle": "The payment didn't go through. No money was taken.",
-    "tryAgain": "Try again",
-    "heldTenant": "Money received and held by Cite237. It goes to the owner when you confirm move-in, or automatically on {date} if you report nothing.",
-    "heldLandlord": "The tenant has paid. You'll be paid as soon as they confirm move-in, by {date} at the latest unless there's a dispute.",
-    "payoutTo": "Paid to {phone}.",
-    "iMovedIn": "I've moved in",
-    "reportProblem": "Report a problem",
-    "confirmText": "I have the keys and the home matches. I ask Cite237 to pay the owner. This can't be undone.",
-    "confirmRelease": "Pay the owner",
-    "back": "Back",
-    "whatsWrong": "What's the problem?",
-    "reasons": {
-      "no_keys": "I didn't get the keys",
-      "not_as_listed": "The home doesn't match the listing",
-      "fake_landlord": "It isn't the real owner",
-      "other": "Other"
-    },
-    "explain": "Explain what happened",
-    "disputeHint": "The money stays on hold. Cite237 calls you and the owner, then decides: refund, payment or a split.",
-    "sendDispute": "Hold the money and report",
-    "disputedTitle": "Problem reported: the money is on hold.",
-    "disputedText": "Cite237 is looking into it and will call both sides before deciding.",
-    "outcome": {
-      "released": "Paid to the owner.",
-      "refunded": "Refunded to the tenant.",
-      "partial": "Split between the tenant and the owner."
-    },
-    "payoutKind": {
-      "release": "To the owner",
-      "refund": "Refund"
-    },
-    "payoutStatus": {
-      "pending": "Waiting",
-      "processing": "Sending",
-      "complete": "Received",
-      "failed": "Failed, Cite237 will retry"
-    },
-    "status": {
-      "pending_payment": "To approve",
-      "failed": "Didn't go through",
-      "held": "Money held",
-      "disputed": "On hold (problem)",
-      "settling": "Paying out",
-      "settled": "Done"
-    },
-    "reference": "Reference: {ref}",
-    "myTitle": "Protected payments",
-    "payoutTitle": "Receive protected payments",
-    "payoutHint": "Tenants can pay the deposit through Cite237; you receive it on this Mobile Money number as soon as they move in (7 days at most). Without a number, protected payment isn't offered on your listings.",
-    "payoutPhone": "MTN or Orange Money number",
-    "payoutName": "Account holder's name",
-    "savePayout": "Save",
-    "featureOff": "Protected payment is switched off for the public (setting protectedPaymentsEnabled). Turn it on after the legal check and the Notch Pay agreement.",
-    "totals": {
-      "held": "Held right now",
-      "owed": "To pay out (in progress)",
-      "fees": "Fees earned",
-      "cash": "Expected balance at Notch Pay"
-    },
-    "filter": "Show",
-    "filters": {
-      "attention": "To handle",
-      "held": "In progress",
-      "all": "All"
-    },
-    "adminEmpty": "Nothing here.",
-    "autoReleaseOn": "Automatic payout on {date}",
-    "decision": "Decision",
-    "decisions": {
-      "release": "Pay the owner",
-      "refund": "Refund everything to the tenant (fee included)",
-      "partial": "Split: refund part"
-    },
-    "refundAmount": "Amount refunded to the tenant (max {max})",
-    "decisionNote": "Reason (sent to both sides)",
-    "applyDecision": "Apply decision",
-    "retry": "Retry sending",
-    "ledger": "Ledger entries ({count})",
-    "accounts": {
-      "provider_clearing": "Notch Pay",
-      "escrow_held": "Held",
-      "landlord_payable": "Owed to owner",
-      "platform_revenue": "Cite237 fee",
-      "tenant_refunds": "Owed to tenant"
-    },
-    "done": {
-      "moveInConfirmed": "Thank you! Payment to the owner has started.",
-      "disputeOpened": "Reported. The money is on hold and Cite237 will call you.",
-      "payoutSaved": "Payout number saved.",
-      "decided": "Decision applied. Both sides have been told.",
-      "retried": "Sending again."
-    },
-    "errors": {
-      "generic": "That didn't work. Try again.",
-      "disabled": "Protected payment isn't open.",
-      "own_listing": "This is your listing.",
-      "not_live": "Listing no longer live.",
-      "landlord_not_ready": "This owner doesn't accept protected payment yet.",
-      "visit_first": "A confirmed visit is needed first.",
-      "already_open": "A payment is already in progress for this home.",
-      "amount_too_small": "Amount too small.",
-      "amount_too_large": "Amount too large for a Mobile Money payment.",
-      "amount_invalid": "Invalid amount.",
-      "invalid_phone": "Invalid Cameroonian MTN or Orange number.",
-      "invalid_covers": "Choose what you're paying.",
-      "provider_unavailable": "The payment service isn't answering. Try again in a moment.",
-      "provider_no_payouts": "The configured payment service can't send payouts.",
-      "invalid_reason": "Choose the problem.",
-      "describe_more": "Explain in a few sentences (15 characters minimum).",
-      "too_late": "Too late: the money has already been paid out.",
-      "invalid_transition": "Already handled. Reload the page.",
-      "forbidden": "Not allowed.",
-      "note_required": "Give a reason.",
-      "invalid_refund": "The refund must be less than the rent.",
-      "already_decided": "Already handled.",
-      "admin_only": "Admins only.",
-      "payout_name_required": "Enter the account holder's name.",
-      "confirm_box": "Tick the box to confirm."
     }
   }
 }

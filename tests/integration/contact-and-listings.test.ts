@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/server/db";
-import { contactCredits, contactViolations, listingMedia, neighbourhoods, properties, users } from "@/server/db/schema";
+import { contactCredits, contactViolations, listingMedia, listings, neighbourhoods, properties, users } from "@/server/db/schema";
 import { getContactBalance, getListingForViewer, unlockContact, whatsappRedirectUrl } from "@/server/services/contact";
 import { createListing, getListingAnalytics, moderateMediaText, publishListing, searchListings } from "@/server/services/listings";
 import { buy, createPublishedListing, createUser, resetDb, setSetting } from "./helpers";
@@ -97,7 +97,7 @@ describe("contact gating on property detail", () => {
   });
 });
 
-describe("freemium listing quota", () => {
+describe("paid publishing (1 000 FCFA per listing) and plan quotas", () => {
   async function draft(userId: string, n: number) {
     const [hood] = await db.select().from(neighbourhoods).where(eq(neighbourhoods.slug, "bastos"));
     const [u] = await db.select().from(users).where(eq(users.id, userId));
@@ -112,21 +112,32 @@ describe("freemium listing quota", () => {
     });
   }
 
-  it("2 free live listings, the 3rd requires a plan; Landlord Plus unlocks up to 10", async () => {
+  it("no free listing: publishing asks for the 1 000 FCFA fee; once paid it never counts against a quota", async () => {
     const landlord = await createUser("landlord");
-    const [a, b, c] = [await draft(landlord.id, 1), await draft(landlord.id, 2), await draft(landlord.id, 3)];
-    await publishListing(landlord.id, a.id);
-    await publishListing(landlord.id, b.id);
-    await expect(publishListing(landlord.id, c.id)).rejects.toMatchObject({
+    const a = await draft(landlord.id, 1);
+    await expect(publishListing(landlord.id, a.id)).rejects.toMatchObject({
       code: "listing_limit_reached",
-      details: { limit: 2, upgrade: "LANDLORD_PLUS_MONTHLY" },
+      details: { limit: 0, pay: "PUBLISH_LISTING", upgrade: "LANDLORD_PLUS_MONTHLY" },
     });
-    await buy(landlord.id, "LANDLORD_PLUS_MONTHLY");
-    expect((await publishListing(landlord.id, c.id)).status).toBe("published");
+    await buy(landlord.id, "PUBLISH_LISTING", a.id);
+    const [paid] = await db.select().from(listings).where(eq(listings.id, a.id));
+    expect(paid.publishPaidAt).not.toBeNull();
+    expect((await publishListing(landlord.id, a.id)).status).toBe("published");
+    await expect(buy(landlord.id, "PUBLISH_LISTING", a.id)).rejects.toMatchObject({ code: "conflict" }); // never twice
   });
 
-  it("parallel publish requests cannot both take the last free slot", async () => {
+  it("a plan covers its quota without the fee: Landlord Plus = 10 unpaid listings", async () => {
     const landlord = await createUser("landlord");
+    await buy(landlord.id, "LANDLORD_PLUS_MONTHLY");
+    const ds = [];
+    for (let i = 0; i < 11; i++) ds.push(await draft(landlord.id, i));
+    for (const d of ds.slice(0, 10)) expect((await publishListing(landlord.id, d.id)).status).toBe("published");
+    await expect(publishListing(landlord.id, ds[10].id)).rejects.toMatchObject({ code: "listing_limit_reached", details: { limit: 10 } });
+  });
+
+  it("parallel publish requests cannot both take the last plan slot", async () => {
+    const landlord = await createUser("landlord");
+    await setSetting("freeListingLimit", 2); // the admin can still offer free listings
     const ds = [await draft(landlord.id, 1), await draft(landlord.id, 2), await draft(landlord.id, 3)];
     const results = await Promise.allSettled(ds.map((d) => publishListing(landlord.id, d.id)));
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(2);
@@ -174,6 +185,7 @@ describe("anti-bypass", () => {
     const [hood] = await db.select().from(neighbourhoods).where(eq(neighbourhoods.slug, "odza"));
     const [p] = await db.insert(properties).values({ ownerId: landlord.id, neighbourhoodId: hood.id, type: "studio" }).returning();
     const l = await createListing(landlord.id, { propertyId: p.id, title: "Studio neuf à Odza borne 10", description: "Studio propre.", rentMonthly: 60000, contactPhone: landlord.phone });
+    await db.update(listings).set({ publishPaidAt: new Date() }).where(eq(listings.id, l.id));
     expect((await publishListing(landlord.id, l.id)).status).toBe("pending_review");
   });
 
@@ -213,5 +225,29 @@ describe("verified agent badge & analytics", () => {
 
     const [stats] = await getListingAnalytics(agent.id);
     expect(stats).toMatchObject({ views: 2, unlocks: 1, whatsappClicks: 1 });
+  });
+});
+
+describe("7-day Contacts subscription (1 500 FCFA, everyone)", () => {
+  it("tenants, landlords and agents can buy it, and it unlocks any number of contacts for 7 days", async () => {
+    const owner = await createUser("landlord");
+    const l1 = await createPublishedListing(owner.id, "Studio Odza un");
+    const l2 = await createPublishedListing(owner.id, "Studio Odza deux");
+    for (const role of ["tenant", "landlord", "agent"] as const) {
+      const u = await createUser(role);
+      await buy(u.id, "CONTACTS_7D");
+      expect((await unlockContact(u.id, l1.id)).phone).toBeTruthy();
+      expect((await unlockContact(u.id, l2.id)).phone).toBeTruthy();
+      const b = await getContactBalance(u.id);
+      expect(b.passEndsAt!.getTime() - Date.now()).toBeGreaterThan(6.9 * 86_400_000);
+      expect(b.passEndsAt!.getTime() - Date.now()).toBeLessThan(7.1 * 86_400_000);
+    }
+  });
+
+  it("is offered first when a contact is locked", async () => {
+    const owner = await createUser("landlord");
+    const l = await createPublishedListing(owner.id);
+    const tenant = await createUser("tenant");
+    await expect(unlockContact(tenant.id, l.id)).rejects.toMatchObject({ code: "payment_required", details: { options: ["CONTACTS_7D", "CONTACT_1", "CONTACT_5", "PASS_7D", "PASS_30D"] } });
   });
 });

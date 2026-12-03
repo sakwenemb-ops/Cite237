@@ -203,7 +203,7 @@ Mock adapters run the full app locally. The mock payment provider can simulate s
 | 4 | Verification | Verifier flow, admin assignment, badge, expiry job |
 | 5 | Search & listing page | Filters, map, gallery, PWA caching |
 | 6 | Viewings & notifications | Booking, reminders, WhatsApp/SMS templates |
-| 7 | Protected payments & disputes | Payment provider, ledger, webhooks, release/refund, reconciliation |
+| 7 | ~~Protected payments & disputes~~ → replaced (DECISIONS 023) | Notch Pay chosen; Contacts subscription 1 500 FCFA / 7 days; publishing 1 000 FCFA per listing |
 | 8 | Admin dashboard | Queues, ledger view, metrics, settings |
 | 9 | Hardening & launch | Security, performance, accessibility review, deployment, backups |
 

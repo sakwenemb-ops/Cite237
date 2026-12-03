@@ -187,7 +187,7 @@ export async function unlockContact(userId: string, listingId: string, database:
       const creditId = consumed.rows[0]?.id;
       if (!creditId) {
         throw new AppError("payment_required", "Achetez un contact ou un Pass pour voir ce numéro", {
-          options: ["CONTACT_1", "CONTACT_5", "PASS_7D", "PASS_30D"],
+          options: ["CONTACTS_7D", "CONTACT_1", "CONTACT_5", "PASS_7D", "PASS_30D"],
         });
       }
       await tx.update(contactUnlocks).set({ source: "credit", contactCreditId: creditId }).where(eq(contactUnlocks.id, inserted.id));

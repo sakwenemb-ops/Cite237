@@ -41,22 +41,6 @@ export type VerifiedWebhook = {
   payload: unknown;
 };
 
-export type TransferRequest = {
-  /** Our payouts.reference (UUID); also our idempotency key at the provider. */
-  reference: string;
-  amountXaf: number;
-  /** E.164 Mobile Money number of the recipient. */
-  phone: string;
-  description: string;
-};
-export type TransferStatus = "pending" | "processing" | "complete" | "failed";
-
-/** Sending money out (protected payments: pay the landlord, refund the tenant). Not every aggregator offers it. */
-export interface PayoutProvider {
-  transfer(req: TransferRequest): Promise<{ providerReference: string; status: TransferStatus }>;
-  getTransferStatus(providerReference: string): Promise<{ status: TransferStatus; failureReason?: string }>;
-}
-
 /**
  * Contract every aggregator adapter implements.
  *
@@ -69,8 +53,6 @@ export interface PaymentProvider {
   collect(req: CollectRequest): Promise<CollectResult>;
   getStatus(providerReference: string): Promise<StatusResult>;
   verifyWebhook(input: IncomingWebhook): Promise<VerifiedWebhook>;
-  /** Present only on aggregators we can pay out with (Notch Pay, mock). */
-  readonly payouts?: PayoutProvider;
 }
 
 export class ProviderError extends Error {

@@ -29,28 +29,18 @@ describe("Notch Pay adapter", () => {
     expect(await p.getStatus("trx.abc")).toMatchObject({ status: "successful", amount: 103_000, currency: "XAF" });
   });
 
-  it("transfer: sends with the private key (X-Grant) to an MTN number; maps statuses", async () => {
-    const f = vi.fn(async (url: string) => (url.endsWith("/transfers") ? reply(201, { status: "Accepted", transfer: { reference: "trf.1", status: "sent" } }) : reply(202, { transfer: { status: "reversed" } })));
-    const p = new NotchPayProvider(cfg, f as unknown as typeof fetch);
-    expect(await p.payouts.transfer({ reference: "ref-1", amountXaf: 100_000, phone: "+237677123456", description: "loyer" })).toEqual({ providerReference: "trf.1", status: "processing" });
-    const [, init] = f.mock.calls[0] as unknown as Call;
-    expect((init.headers as Record<string, string>)["X-Grant"]).toBe("sk_test");
-    expect(JSON.parse(String(init.body))).toEqual({ amount: 100_000, currency: "XAF", description: "loyer", recipient: "237677123456", channel: "cm.mtn", reference: "ref-1" });
-    expect((await p.payouts.getTransferStatus("trf.1")).status).toBe("failed");
-  });
-
   it("errors: 5xx can be retried, 4xx can't", async () => {
     const down = new NotchPayProvider(cfg, (async () => reply(503, { message: "maintenance" })) as unknown as typeof fetch);
     await expect(down.getStatus("x")).rejects.toMatchObject({ retryable: true });
     const bad = new NotchPayProvider(cfg, (async () => reply(422, { message: "invalid phone" })) as unknown as typeof fetch);
-    await expect(bad.payouts.transfer({ reference: "r", amountXaf: 1, phone: "+237677123456", description: "d" })).rejects.toMatchObject({ retryable: false });
+    await expect(bad.getStatus("x")).rejects.toMatchObject({ retryable: false });
   });
 
   it("webhook: HMAC-SHA256 of the raw body with the webhook hash", async () => {
     const p = new NotchPayProvider(cfg);
-    const raw = JSON.stringify({ type: "transfer.complete", data: { id: "trf_1", reference: "trf.1", status: "complete" } });
+    const raw = JSON.stringify({ type: "payment.complete", data: { id: "pay_1", reference: "trx.1", status: "complete" } });
     const ok = await p.verifyWebhook({ rawBody: raw, headers: new Headers({ "x-notch-signature": hmacSha256Hex("hash_test", raw) }), query: new URLSearchParams() });
-    expect(ok).toMatchObject({ authentic: true, providerReference: "trf.1", dedupeKey: "transfer.complete:trf_1:complete" });
+    expect(ok).toMatchObject({ authentic: true, providerReference: "trx.1", dedupeKey: "payment.complete:pay_1:complete" });
     const forged = await p.verifyWebhook({ rawBody: raw, headers: new Headers({ "x-notch-signature": hmacSha256Hex("wrong", raw) }), query: new URLSearchParams() });
     expect(forged.authentic).toBe(false);
   });

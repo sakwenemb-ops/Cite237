@@ -7,7 +7,8 @@ import { Link } from "@/i18n/navigation";
 import { publishAction, statusAction, type FormState } from "@/server/actions/publisher";
 import { FormError } from "./text-fields";
 
-export function StatusPanel({ listingId, status }: { listingId: string; status: string }) {
+/** needsPayment: this listing isn't paid and no plan covers it, so publishing goes through the 1 000 FCFA checkout. */
+export function StatusPanel({ listingId, status, needsPayment = false, returnTo }: { listingId: string; status: string; needsPayment?: boolean; returnTo?: string }) {
   const t = useTranslations("Publisher");
   const locale = useLocale();
   const [pubState, publish, publishing] = useActionState<FormState, FormData>(publishAction, {});
@@ -29,7 +30,19 @@ export function StatusPanel({ listingId, status }: { listingId: string; status: 
 
   return (
     <div className="space-y-4">
-      {status === "draft" && (
+      {needsPayment && (status === "draft" || status === "paused") && (
+        <div className="space-y-2">
+          <Link
+            href={{ pathname: "/paiement", query: { produit: "PUBLISH_LISTING", annonce: listingId, ...(returnTo ? { next: returnTo } : {}) } }}
+            className={buttonClasses({ variant: "gold", size: "lg", className: "w-full sm:w-auto" })}
+          >
+            {t("payToPublish")}
+          </Link>
+          <p className="text-sm text-muted">{t("payToPublishHint")}</p>
+          <Link href="/tarifs" className="inline-block text-sm font-bold text-forest-700 underline underline-offset-4">{t("orPlan")}</Link>
+        </div>
+      )}
+      {status === "draft" && !needsPayment && (
         <form action={publish} className="space-y-2">
           {hidden}
           <button type="submit" disabled={publishing} className={buttonClasses({ variant: "gold", size: "lg", className: "w-full sm:w-auto" })}>
@@ -40,7 +53,7 @@ export function StatusPanel({ listingId, status }: { listingId: string; status: 
       )}
       <div className="flex flex-wrap gap-2">
         {status === "published" && statusButton("pause", t("pause"))}
-        {status === "paused" && statusButton("resume", t("resume"))}
+        {status === "paused" && !needsPayment && statusButton("resume", t("resume"))}
         {(status === "published" || status === "paused") && statusButton("rented", t("markRented"))}
         {status !== "blocked" && statusButton("archive", t("archive"), "ghost")}
       </div>

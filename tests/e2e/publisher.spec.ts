@@ -24,7 +24,7 @@ async function fillWizard(page: Page, opts: { title: string; description: string
 test("landlord publishes a listing with a photo, end to end", async ({ page }) => {
   await signUpLandlord(page, "Rose Abena");
   await page.goto("/mes-annonces");
-  await expect(page.getByText("0 / 2 annonces actives")).toBeVisible();
+  await expect(page.getByText("Aucune annonce en ligne · publication : 1 000 FCFA par annonce")).toBeVisible();
   await page.getByRole("link", { name: "Nouvelle annonce" }).click();
 
   // The contact guard warns while typing, then refuses on submit.
@@ -41,7 +41,14 @@ test("landlord publishes a listing with a photo, end to end", async ({ page }) =
   await expect(page).toHaveURL(/\/mes-annonces\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
 
-  // Publishing without a photo is refused.
+  // Publishing costs 1 000 FCFA, paid once by Mobile Money; checkout brings us back here.
+  await page.getByRole("link", { name: "Payer 1 000 FCFA et publier" }).click();
+  await expect(page.getByText(`Pour l'annonce : ${title}`)).toBeVisible();
+  await page.getByRole("button", { name: /Payer 1\s000\sFCFA/ }).click();
+  await page.getByRole("button", { name: "Simuler la validation (mode test)" }).click();
+  await page.waitForURL(/\/mes-annonces\/[0-9a-f-]{36}$/);
+
+  // Paid, but no photo yet: still a draft, and publishing without a photo is refused.
   await page.getByRole("button", { name: "Publier l'annonce" }).click();
   await expect(page.getByText("Ajoutez au moins une photo avant de publier.")).toBeVisible();
 
@@ -50,7 +57,7 @@ test("landlord publishes a listing with a photo, end to end", async ({ page }) =
   await expect(page.getByText("Couverture")).toBeVisible();
 
   await page.getByRole("button", { name: "Publier l'annonce" }).click();
-  await expect(page.getByText("En ligne ·")).toBeVisible();
+  await expect(page.getByText(/^En ligne ·/)).toBeVisible();
 
   // Public listing page shows the photo, which actually loads.
   await page.getByRole("link", { name: "Voir l'annonce" }).first().click();
@@ -83,31 +90,25 @@ test("a house hunter can switch to a landlord account to publish", async ({ page
   await expect(page.getByLabel("Titre")).toBeVisible();
 });
 
-test("the free plan allows 2 live listings; the third points to the plans", async ({ page }) => {
+test("a plan covers publishing: Landlord Plus holders publish without the 1 000 FCFA fee", async ({ page }) => {
   const phone = await signUpLandlord(page, "Sylvie Ngo");
   const db = testDb();
   const { rows: [u] } = await db.query("select id from users where phone = $1", [`+237${phone}`]);
-  const { rows: [hood] } = await db.query("select id from neighbourhoods where slug = 'mendong'");
-  for (const i of [1, 2]) {
-    const { rows: [p] } = await db.query("insert into properties (owner_id, neighbourhood_id, type) values ($1, $2, 'room') returning id", [u.id, hood.id]);
-    await db.query(
-      `insert into listings (property_id, publisher_id, title, description, rent_monthly, contact_phone, status, published_at)
-       values ($1, $2, $3, 'Chambre test pour le quota.', 30000, $4, 'published', now())`,
-      [p.id, u.id, `Chambre quota ${i} à Mendong`, `+237${phone}`],
-    );
-  }
+  const { rows: [plan] } = await db.query("select id from products where code = 'LANDLORD_PLUS_MONTHLY'");
+  await db.query(
+    "insert into user_subscriptions (user_id, product_id, status, current_period_start, current_period_end) values ($1, $2, 'active', now(), now() + interval '30 days')",
+    [u.id, plan.id],
+  );
   await page.goto("/mes-annonces");
-  await expect(page.getByText("2 / 2 annonces actives")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Publier plus d'annonces" })).toBeVisible();
-
+  await expect(page.getByText("0 / 10 annonces actives")).toBeVisible();
   await page.getByRole("link", { name: "Nouvelle annonce" }).click();
-  await fillWizard(page, { title: "Troisième annonce à Ngousso", description: "Description suffisamment longue pour passer la validation." });
+  await fillWizard(page, { title: "Annonce incluse dans le forfait", description: "Description suffisamment longue pour passer la validation." });
   await page.getByRole("button", { name: "Continuer vers les photos" }).click();
+  await expect(page.getByRole("link", { name: "Payer 1 000 FCFA et publier" })).toHaveCount(0);
   await page.locator('input[type="file"]').setInputFiles({ name: "p.jpg", mimeType: "image/jpeg", buffer: await jpeg(1200, 900) });
   await expect(page.getByText("Couverture")).toBeVisible();
   await page.getByRole("button", { name: "Publier l'annonce" }).click();
-  await expect(page.getByText("Vous avez atteint votre limite d'annonces actives.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Publier plus d'annonces" })).toBeVisible();
+  await expect(page.getByText(/^En ligne ·/)).toBeVisible();
 });
 
 test("pausing a listing takes it offline for the public", async ({ page, browser }) => {
@@ -115,14 +116,18 @@ test("pausing a listing takes it offline for the public", async ({ page, browser
   await page.goto("/mes-annonces/nouvelle");
   await fillWizard(page, { title: "Studio à mettre en pause, Ngousso", description: "Description suffisamment longue pour passer la validation." });
   await page.getByRole("button", { name: "Continuer vers les photos" }).click();
+  await page.waitForURL(/\/mes-annonces\/[0-9a-f-]{36}$/);
   const url = page.url();
   const id = url.split("/").pop()!;
+  await testDb().query("update listings set publish_paid_at = now() where id = $1", [id]); // fee already paid
+  await page.reload();
+  await page.waitForLoadState("networkidle"); // let the photo uploader start before choosing a file
   await page.locator('input[type="file"]').setInputFiles({ name: "p.jpg", mimeType: "image/jpeg", buffer: await jpeg(1200, 900, "#884422") });
   await expect(page.getByText("Couverture")).toBeVisible();
   await page.getByRole("button", { name: "Publier l'annonce" }).click();
-  await expect(page.getByText("En ligne ·")).toBeVisible();
+  await expect(page.getByText(/^En ligne ·/)).toBeVisible();
   await page.getByRole("button", { name: "Mettre en pause" }).click();
-  await expect(page.getByText("En pause ·")).toBeVisible();
+  await expect(page.getByText(/^En pause ·/)).toBeVisible();
 
   // The page streams, so "not found" is rendered in the body (with a noindex tag) rather than as a 404 status.
   const visitor = await (await browser.newContext({ baseURL: "http://localhost:3000", locale: "fr-FR" })).newPage();

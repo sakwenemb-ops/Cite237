@@ -2,13 +2,17 @@
 
 Status: **implemented & tested** (87 automated tests, HTTP smoke-tested). Real aggregator adapters still need sandbox verification (§7).
 
+> **Updated 3 Dec 2026 (DECISIONS 023):** the main offer is the **7-day Contacts subscription, 1 500 FCFA, for everyone**; **publishing costs 1 000 FCFA per listing** (no free listings); Cite237 **never holds rent money**. Everything below still applies to the other products, which are kept.
+
 | Stream | Who pays | Model |
 |---|---|---|
+| **Contacts subscription** | Everyone (tenants, landlords, agents) | **1 500 FCFA for 7 days**, unlimited contacts |
+| **Publishing** | Landlords & agents | **1 000 FCFA per listing, once** (plans cover their quota) |
 | Featured boosts | Landlords & agents | One-off: 7 / 14 / 30 days, pinned on top of neighbourhood results and the homepage carousel |
 | Contact unlocks | House hunters | Single credits (1 or 5) **or** time-bound Hunter Pass (7 / 30 days, unlimited within a daily cap) |
 | Subscriptions | Landlords (Landlord Plus), agents (Pro Agent) | Monthly / quarterly: more or unlimited listings, analytics, Verified Agent badge, priority support |
 
-Free forever: browsing all listings, photos, prices, neighbourhoods; **2 live listings** per landlord/agent.
+Free forever: browsing all listings, photos, prices, neighbourhoods. (The earlier "2 free live listings" rule was replaced by paid publishing.)
 
 ---
 
@@ -112,7 +116,7 @@ Cron every minute: same step 3–4 for pending payments (lost webhooks)
 - **Watermark** every photo with "Cite237" plus the listing ID, so screenshots reposted elsewhere point back to us.
 - **Report button**: "the landlord asked me to pay outside Cite237 / pay a visit fee". Three confirmed reports suspend the listing.
 - **Terms of use** clause: contact details only via the Contact button; repeat offenders are suspended without refund.
-- **Reasons to stay on the platform**: Verified badges, featured placement and analytics only work while transacting in-app. The protected-payment feature (Phase 7) gives tenants a reason to pay the deposit inside Cite237.
+- **Reasons to stay on the platform**: Verified badges, featured placement and analytics only work while transacting in-app. Cite237 does not handle rent or deposits (DECISIONS 023).
 
 ---
 

@@ -25,7 +25,7 @@ The core problem on both sides is **trust**. Cite237 is a trust layer for rentin
 - **Tenants:** single contact unlocks or a 7/30-day Hunter Pass to see owners' phone and WhatsApp.
 - **Landlords and agents:** featured boosts (7/14/30 days); Landlord Plus and Pro Agent subscriptions.
 - Low launch prices, shown against a struck-through regular price.
-- **Optional later (Phase 7):** protected payment, where the tenant's deposit is held by a licensed aggregator until move-in is confirmed.
+- **Not offered:** Cite237 never holds rent or deposits; tenants and landlords pay each other directly (DECISIONS 023).
 
 ## Market constraints
 - Mostly Android phones, often low-end; expensive, unstable data; frequent power cuts → mobile-first, light, PWA, offline-friendly.

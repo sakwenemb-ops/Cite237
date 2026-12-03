@@ -1,4 +1,4 @@
-import { and, count, eq, gt, gte, inArray, ne, sql } from "drizzle-orm";
+import { isNull, and, count, eq, gt, gte, inArray, ne, sql } from "drizzle-orm";
 import { db, type Db, type DbOrTx } from "@/server/db";
 import {
   contactViolations,
@@ -137,19 +137,23 @@ export async function publishListing(userId: string, listingId: string, database
     if (listing.status === "blocked") throw new AppError("forbidden", "Annonce bloquée par la modération");
 
     const [user] = await tx.select().from(users).where(eq(users.id, userId));
-    const plan = await getActivePlan(tx, userId, now);
-    const freeLimit = await getSetting(tx, "freeListingLimit");
-    const limit = maxActiveListings(plan?.features ?? null, freeLimit);
-    const [{ live }] = await tx
-      .select({ live: count() })
-      .from(listings)
-      .where(and(eq(listings.publisherId, userId), inArray(listings.status, [...LIVE_STATUSES]), ne(listings.id, listingId)));
+    // Paid listings (1 000 FCFA, once) never count against a quota. Unpaid ones need room in a plan.
+    if (!listing.publishPaidAt) {
+      const plan = await getActivePlan(tx, userId, now);
+      const freeLimit = await getSetting(tx, "freeListingLimit");
+      const limit = maxActiveListings(plan?.features ?? null, freeLimit);
+      const [{ live }] = await tx
+        .select({ live: count() })
+        .from(listings)
+        .where(and(eq(listings.publisherId, userId), inArray(listings.status, [...LIVE_STATUSES]), ne(listings.id, listingId), isNull(listings.publishPaidAt)));
 
-    if (!canPublishAnother(live, limit)) {
-      throw new AppError("listing_limit_reached", `Limite de ${limit} annonces actives atteinte. Passez à un forfait.`, {
-        limit,
-        upgrade: user.role === "agent" ? "PRO_AGENT_MONTHLY" : "LANDLORD_PLUS_MONTHLY",
-      });
+      if (!canPublishAnother(live, limit)) {
+        throw new AppError("listing_limit_reached", limit === 0 ? "Publication payante : 1 000 FCFA par annonce." : `Limite de ${limit} annonces actives atteinte.`, {
+          limit,
+          pay: "PUBLISH_LISTING",
+          upgrade: user.role === "agent" ? "PRO_AGENT_MONTHLY" : "LANDLORD_PLUS_MONTHLY",
+        });
+      }
     }
 
     const strikesLimit = await getSetting(tx, "bypassStrikesBeforeReview");
@@ -161,6 +165,18 @@ export async function publishListing(userId: string, listingId: string, database
       .returning();
     return row;
   });
+}
+
+/** True when publishing this listing goes through the 1 000 FCFA checkout (not paid, and no plan room). */
+export async function publishNeedsPayment(userId: string, listing: { id: string; publishPaidAt: Date | null }, database: Db = db, now = new Date()) {
+  if (listing.publishPaidAt) return false;
+  const plan = await getActivePlan(database, userId, now);
+  const limit = maxActiveListings(plan?.features ?? null, await getSetting(database, "freeListingLimit"));
+  const [{ live }] = await database
+    .select({ live: count() })
+    .from(listings)
+    .where(and(eq(listings.publisherId, userId), inArray(listings.status, [...LIVE_STATUSES]), ne(listings.id, listing.id), isNull(listings.publishPaidAt)));
+  return !canPublishAnother(live, limit);
 }
 
 /** Called by the OCR job: hides photos that show a phone number and adds a strike. */

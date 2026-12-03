@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/server/db";
-import { properties, users } from "@/server/db/schema";
+import { listings, properties, users } from "@/server/db/schema";
 import { FakeOcr, setOcr } from "@/server/providers/ocr";
 import { LocalDiskStorage, setStorage } from "@/server/providers/storage";
 import { addListingPhoto } from "@/server/services/media";
@@ -18,7 +18,7 @@ import {
   updateListingDetails,
   type DraftInput,
 } from "@/server/services/publishing";
-import { buy, createUser, resetDb } from "./helpers";
+import { buy, createUser, resetDb, setSetting } from "./helpers";
 
 beforeEach(async () => {
   await resetDb();
@@ -87,10 +87,24 @@ describe("publishing", () => {
     const l = await createDraftListing(landlord.id, draft());
     await expect(publishFromDashboard(landlord.id, l.id)).rejects.toMatchObject({ message: "photo_required" });
     await addListingPhoto(landlord.id, l.id, await photo());
-    expect((await publishFromDashboard(landlord.id, l.id)).status).toBe("published");
+    await expect(publishFromDashboard(landlord.id, l.id)).rejects.toMatchObject({ code: "listing_limit_reached", details: { pay: "PUBLISH_LISTING" } });
+    // Paying the 1 000 FCFA fee puts a ready listing online straight away.
+    await buy(landlord.id, "PUBLISH_LISTING", l.id);
+    const [row] = await db.select().from(listings).where(eq(listings.id, l.id));
+    expect(row.status).toBe("published");
   });
 
-  it("pause → resume re-applies the free quota", async () => {
+  it("a paid listing can be paused and resumed freely", async () => {
+    const landlord = await createUser("landlord");
+    const l = await createDraftListing(landlord.id, draft());
+    await addListingPhoto(landlord.id, l.id, await photo());
+    await buy(landlord.id, "PUBLISH_LISTING", l.id);
+    await changeListingStatus(landlord.id, l.id, "pause");
+    expect((await changeListingStatus(landlord.id, l.id, "resume")).status).toBe("published");
+  });
+
+  it("pause → resume re-applies the quota for unpaid listings (free slots set by the admin)", async () => {
+    await setSetting("freeListingLimit", 2);
     const landlord = await createUser("landlord");
     const ids: string[] = [];
     for (let i = 0; i < 3; i++) {
@@ -139,10 +153,10 @@ describe("dashboard", () => {
     const landlord = await createUser("landlord");
     const l = await createDraftListing(landlord.id, draft());
     await addListingPhoto(landlord.id, l.id, await photo());
-    await publishFromDashboard(landlord.id, l.id);
+    await buy(landlord.id, "PUBLISH_LISTING", l.id);
 
     const free = await listMyListings(landlord.id);
-    expect(free).toMatchObject({ live: 1, limit: 2, hasAnalytics: false });
+    expect(free).toMatchObject({ live: 1, limit: 0, hasAnalytics: false });
     expect(free.items[0]).toMatchObject({ status: "published", photoCount: 1, stats: null });
     expect(free.items[0].coverKey).toMatch(/^listings\/.+\.webp$/);
 

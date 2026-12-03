@@ -45,36 +45,6 @@ export const TEMPLATES = {
     (p) => `Rappel Cite237 : ${p.tenant} (${p.phone}) vient visiter « ${p.title} » le ${p.when}.`,
     (p) => `Cite237 reminder: ${p.tenant} (${p.phone}) is coming to visit "${p.title}" on ${p.when}.`,
   ),
-  protected_held_tenant: def(
-    ["amount", "title", "date", "link"] as const,
-    (p) => `Cite237 : paiement protégé reçu, ${p.amount} pour « ${p.title} ». L'argent est gardé jusqu'à votre entrée dans le logement. Confirmez l'entrée ou signalez un problème avant le ${p.date} : ${p.link}`,
-    (p) => `Cite237: protected payment received, ${p.amount} for "${p.title}". The money is held until you move in. Confirm move-in or report a problem before ${p.date}: ${p.link}`,
-  ),
-  protected_held_landlord: def(
-    ["tenant", "amount", "title", "date"] as const,
-    (p) => `Cite237 : ${p.tenant} a payé ${p.amount} pour « ${p.title} ». L'argent vous sera versé dès qu'il confirme son entrée, au plus tard le ${p.date} sauf litige.`,
-    (p) => `Cite237: ${p.tenant} paid ${p.amount} for "${p.title}". You'll be paid as soon as they confirm move-in, by ${p.date} at the latest unless there's a dispute.`,
-  ),
-  protected_release_soon_tenant: def(
-    ["amount", "title", "date", "link"] as const,
-    (p) => `Rappel Cite237 : les ${p.amount} payés pour « ${p.title} » seront versés au propriétaire le ${p.date}. Un problème ? Signalez-le avant : ${p.link}`,
-    (p) => `Cite237 reminder: the ${p.amount} paid for "${p.title}" will be paid to the owner on ${p.date}. A problem? Report it before then: ${p.link}`,
-  ),
-  protected_dispute_landlord: def(
-    ["tenant", "title", "amount"] as const,
-    (p) => `Cite237 : ${p.tenant} a signalé un problème pour « ${p.title} ». Les ${p.amount} restent bloqués pendant que Cite237 examine. Nous vous appellerons.`,
-    (p) => `Cite237: ${p.tenant} reported a problem with "${p.title}". The ${p.amount} stay on hold while Cite237 reviews it. We'll call you.`,
-  ),
-  protected_paid_out: def(
-    ["amount", "title", "phone"] as const,
-    (p) => `Cite237 : ${p.amount} envoyés sur votre Mobile Money ${p.phone} pour « ${p.title} ».`,
-    (p) => `Cite237: ${p.amount} sent to your Mobile Money ${p.phone} for "${p.title}".`,
-  ),
-  protected_decision: def(
-    ["title", "outcome"] as const,
-    (p) => `Cite237 : décision pour le paiement protégé « ${p.title} » : ${p.outcome}`,
-    (p) => `Cite237: decision on the protected payment for "${p.title}": ${p.outcome}`,
-  ),
 } as const;
 
 export type TemplateKey = keyof typeof TEMPLATES;

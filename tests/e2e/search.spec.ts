@@ -14,6 +14,8 @@ async function makeListing(title: string, rent: number, verified: boolean) {
 }
 
 test("filter by type, budget and verified, sort by price, then remove a filter", async ({ page }) => {
+  // Earlier runs leave expensive duplexes behind; past 24 they push this run's ones to page 2.
+  await testDb().query("delete from listings where title like 'Duplex %Nkolbisson %'");
   const stamp = Date.now() % 1_000_000;
   const verifiedTitle = `Duplex vérifié Nkolbisson ${stamp}`;
   const plainTitle = `Duplex non vérifié Nkolbisson ${stamp}`;

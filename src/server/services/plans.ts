@@ -5,7 +5,7 @@ import { products, userSubscriptions, type PlanFeatures } from "@/server/db/sche
 export type ActivePlan = {
   subscriptionId: string;
   productCode: string;
-  audience: "tenant" | "landlord" | "agent";
+  audience: "tenant" | "landlord" | "agent" | "all";
   features: PlanFeatures;
   currentPeriodEnd: Date;
 };

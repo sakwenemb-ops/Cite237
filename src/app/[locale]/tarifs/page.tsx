@@ -48,6 +48,7 @@ async function PriceList() {
   const lang = locale === "en" ? "en" : "fr";
   const groups: { title: string; items: Product[] }[] = [
     { title: t("tenants"), items: rows.filter((p) => p.kind === "contact_single" || p.kind === "contact_pass") },
+    { title: t("publishing"), items: rows.filter((p) => p.kind === "listing_publish") },
     { title: t("boosts"), items: rows.filter((p) => p.kind === "listing_boost") },
     { title: t("plans"), items: rows.filter((p) => p.kind === "subscription") },
   ];
@@ -107,8 +108,8 @@ async function PriceList() {
                         </li>
                       ))}
                     </ul>
-                    {p.kind === "listing_boost" ? (
-                      <p className="text-xs font-semibold text-muted">{t("boostFromListing")}</p>
+                    {p.kind === "listing_boost" || p.kind === "listing_publish" ? (
+                      <p className="text-xs font-semibold text-muted">{p.kind === "listing_boost" ? t("boostFromListing") : t("publishFromListing")}</p>
                     ) : (
                       <Link
                         href={{ pathname: "/paiement", query: { produit: p.code } }}

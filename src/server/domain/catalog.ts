@@ -2,8 +2,8 @@ import type { PlanFeatures } from "@/server/db/schema";
 
 export type CatalogItem = {
   code: string;
-  kind: "listing_boost" | "contact_single" | "contact_pass" | "subscription";
-  audience: "tenant" | "landlord" | "agent";
+  kind: "listing_boost" | "contact_single" | "contact_pass" | "subscription" | "listing_publish";
+  audience: "tenant" | "landlord" | "agent" | "all";
   nameFr: string;
   nameEn: string;
   priceXaf: number;
@@ -19,6 +19,10 @@ export type CatalogItem = {
  * Rationale and comparisons: docs/MONETIZATION.md §4.
  */
 export const LAUNCH_CATALOG: CatalogItem[] = [
+  // ── Main offer (DECISIONS 023): everyone — tenants, landlords, agents — sees owners' contacts for 7 days ──
+  { code: "CONTACTS_7D", kind: "contact_pass", audience: "all", nameFr: "Abonnement Contacts 7 jours", nameEn: "7-day Contacts subscription", priceXaf: 1500, durationDays: 7, sortOrder: 1 },
+  // ── Publishing: each listing costs 1 000 FCFA once (plans still cover their quota) ──
+  { code: "PUBLISH_LISTING", kind: "listing_publish", audience: "all", nameFr: "Publication d'une annonce", nameEn: "Publish one listing", priceXaf: 1000, sortOrder: 2 },
   // ── House hunters (demand side) ──
   { code: "CONTACT_1", kind: "contact_single", audience: "tenant", nameFr: "1 contact", nameEn: "1 contact", priceXaf: 300, regularPriceXaf: 500, creditQuantity: 1, sortOrder: 10 },
   { code: "CONTACT_5", kind: "contact_single", audience: "tenant", nameFr: "Pack 5 contacts", nameEn: "5-contact pack", priceXaf: 1000, regularPriceXaf: 2000, creditQuantity: 5, sortOrder: 11 },
@@ -55,22 +59,14 @@ export const LAUNCH_CATALOG: CatalogItem[] = [
 
 /** Defaults for `platform_settings`; the DB value wins when present. */
 export const DEFAULT_SETTINGS = {
-  freeListingLimit: 2,
+  /** No free listings: each one costs 1 000 FCFA to publish unless a plan covers it (DECISIONS 023). */
+  freeListingLimit: 0,
   maxUnlocksPerDay: 40,
   /** Pending payments are re-checked with the provider for this long, then marked expired. */
   reconcileWindowHours: 24,
   bypassStrikesBeforeReview: 3,
   /** Booking a visit counts as contacting the owner: it needs the contact unlocked (pass or credit). */
   viewingRequiresUnlock: true,
-  /** Protected payments stay OFF until the legal check and the Notch Pay agreement are done (DECISIONS 022). */
-  protectedPaymentsEnabled: false,
-  /** Paid by the tenant on top; the landlord receives the full amount (DECISIONS 006). */
-  protectedFeePercent: 3,
-  /** Paid out to the landlord this long after payment if the tenant neither confirms nor disputes. */
-  protectedHoldDays: 7,
-  protectedMinXaf: 10_000,
-  /** Mobile Money wallets cap single transactions; keep under the operators' limits. */
-  protectedMaxXaf: 1_000_000,
 } as const;
 
 export type SettingKey = keyof typeof DEFAULT_SETTINGS;

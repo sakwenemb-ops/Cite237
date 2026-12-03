@@ -45,7 +45,7 @@ async function Checkout({ params, searchParams }: Pick<PageProps<"/[locale]/paie
   if (!product) notFound();
 
   let listingTitle: string | null = null;
-  if (product.kind === "listing_boost") {
+  if (product.kind === "listing_boost" || product.kind === "listing_publish") {
     if (!listingId) notFound();
     const [l] = await db.select({ title: listings.title, publisherId: listings.publisherId }).from(listings).where(eq(listings.id, listingId)).limit(1);
     if (!l || l.publisherId !== user.id) notFound();

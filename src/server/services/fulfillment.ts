@@ -5,10 +5,14 @@ import {
   contactCredits,
   contactPasses,
   listingBoosts,
+  listingMedia,
+  listings,
   products,
+  users,
   userSubscriptions,
 } from "@/server/db/schema";
 import { stackPeriod } from "@/server/domain/entitlements";
+import { getSetting } from "./settings";
 
 type PaymentRow = {
   id: string;
@@ -37,6 +41,27 @@ export async function fulfillPurchase(tx: Tx, payment: PaymentRow, product: Prod
         .returning({ id: listingBoosts.id });
       await audit(tx, payment, "boost_activated", { listingId: payment.targetListingId, ...period });
       return row.id;
+    }
+    case "listing_publish": {
+      // One-time fee for this listing. If it's ready (a clean photo), it goes live right away.
+      if (!payment.targetListingId) throw new Error("publish purchase without listing");
+      const [l] = await tx.select().from(listings).where(eq(listings.id, payment.targetListingId)).for("update");
+      if (!l) throw new Error("publish purchase: listing not found");
+      const set: Partial<typeof listings.$inferInsert> = { publishPaidAt: l.publishPaidAt ?? now };
+      const [photo] = await tx
+        .select({ id: listingMedia.id })
+        .from(listingMedia)
+        .where(and(eq(listingMedia.listingId, l.id), eq(listingMedia.moderationStatus, "clean")))
+        .limit(1);
+      if (photo && (l.status === "draft" || l.status === "paused")) {
+        const [u] = await tx.select({ strikes: users.bypassStrikes }).from(users).where(eq(users.id, l.publisherId));
+        const limit = await getSetting(tx, "bypassStrikesBeforeReview");
+        const status = u.strikes >= limit ? "pending_review" : "published";
+        Object.assign(set, { status, publishedAt: status === "published" ? now : null });
+      }
+      await tx.update(listings).set(set).where(eq(listings.id, l.id));
+      await audit(tx, payment, "listing_publish_paid", { listingId: l.id, status: set.status ?? l.status });
+      return l.id;
     }
     case "contact_pass": {
       if (!product.durationDays) throw new Error("pass without duration");

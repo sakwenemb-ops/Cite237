@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { BookVisitBox } from "@/components/visits/book-visit-box";
-import { ProtectedBox } from "@/components/protected/protected-box";
 import { UnlockButton } from "@/components/commerce/unlock-button";
 import { buttonClasses } from "@/components/ui/button";
 import { PinIcon, ShieldIcon } from "@/components/ui/icons";
@@ -124,7 +123,6 @@ async function ListingView({ params }: { params: PageProps<"/[locale]/logement/[
         <aside className="lg:sticky lg:top-24">
           <ContactBox listing={listing} viewerId={viewer?.id ?? null} locale={locale} />
           <BookVisitBox listing={listing} viewerId={viewer?.id ?? null} locale={locale} />
-          <ProtectedBox listing={listing} viewerId={viewer?.id ?? null} />
         </aside>
       </div>
     </Container>
@@ -230,7 +228,7 @@ async function ContactBox({ listing, viewerId, locale }: { listing: ListingDetai
             <Link
               href={{ pathname: "/paiement", query: { produit: o.code, next: here } }}
               className={`flex items-center justify-between gap-3 rounded-[var(--radius-control)] px-4 py-3 ring-1 ${
-                o.code === "PASS_7D" ? "bg-taxi-100 ring-taxi-400" : "bg-white ring-line hover:bg-mist"
+                o.code === "CONTACTS_7D" ? "bg-taxi-100 ring-taxi-400" : "bg-white ring-line hover:bg-mist"
               }`}
             >
               <span className="font-semibold text-ink">{locale === "en" ? o.nameEn : o.nameFr}</span>

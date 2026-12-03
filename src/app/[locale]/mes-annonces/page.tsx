@@ -46,8 +46,12 @@ async function Dashboard({ params }: { params: PageProps<"/[locale]/mes-annonces
         <div className="space-y-2">
           <h1 className="font-sign text-[2.2rem] text-ink sm:text-[2.8rem]">{t("title")}</h1>
           <p className="font-semibold text-muted">
-            {data.limit === null ? t("quotaUnlimited", { live: data.live }) : t("quota", { live: data.live, limit: data.limit })}
-            {data.limit !== null && data.live >= data.limit && (
+            {data.limit === null
+              ? t("quotaUnlimited", { live: data.live })
+              : data.limit === 0
+                ? t("quotaPaid", { live: data.live })
+                : t("quota", { live: data.live, limit: data.limit })}
+            {data.limit !== null && data.limit > 0 && data.live >= data.limit && (
               <Link href="/tarifs" className="ml-3 text-forest-500 underline underline-offset-4">{t("upgrade")}</Link>
             )}
           </p>

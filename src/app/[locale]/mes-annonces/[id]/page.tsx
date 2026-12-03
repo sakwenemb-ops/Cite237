@@ -19,6 +19,7 @@ import { AppError } from "@/server/errors";
 import { listPhotosForOwner } from "@/server/services/media";
 import { getMyListing } from "@/server/services/publishing";
 import { verificationForOwner } from "@/server/services/verification";
+import { publishNeedsPayment } from "@/server/services/listings";
 import { OwnerVerificationPanel } from "@/components/verification/owner-panel";
 import { OwnerVisits } from "@/components/visits/owner-visits";
 
@@ -50,7 +51,7 @@ async function Manage({ params }: { params: PageProps<"/[locale]/mes-annonces/[i
     throw err;
   }
   const l = row.listing;
-  const [t, tl, tv, tvis, format, photos, verification] = await Promise.all([
+  const [t, tl, tv, tvis, format, photos, verification, needsPayment] = await Promise.all([
     getTranslations("Publisher"),
     getTranslations("Listing"),
     getTranslations("Verify"),
@@ -58,6 +59,7 @@ async function Manage({ params }: { params: PageProps<"/[locale]/mes-annonces/[i
     getFormatter(),
     listPhotosForOwner(user.id, id),
     verificationForOwner(user.id, id),
+    publishNeedsPayment(user.id, l),
   ]);
   const boosts =
     l.status === "published"
@@ -125,7 +127,12 @@ async function Manage({ params }: { params: PageProps<"/[locale]/mes-annonces/[i
         <aside className="space-y-6 lg:sticky lg:top-24">
           <section className={section} aria-labelledby="status-title">
             <h2 id="status-title" className="text-lg font-bold text-ink">{t("actions")}</h2>
-            <StatusPanel listingId={id} status={l.status} />
+            <StatusPanel
+              listingId={id}
+              status={l.status}
+              needsPayment={needsPayment}
+              returnTo={getPathname({ href: { pathname: "/mes-annonces/[id]", params: { id } }, locale })}
+            />
             {l.status === "published" && (
               <Link href={{ pathname: "/logement/[id]", params: { id } }} className="block text-sm font-bold text-forest-500 underline underline-offset-4">{t("view")}</Link>
             )}

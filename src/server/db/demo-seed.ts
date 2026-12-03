@@ -66,7 +66,8 @@ export async function seedDemoData(database: Db) {
         contactPhone: publisher.phone,
         contactWhatsapp: publisher.phone,
         status: "published",
-        publishedAt: new Date(now.getTime() - i++ * 3_600_000),
+        publishedAt: new Date(now.getTime() - i * 3_600_000),
+        publishPaidAt: new Date(now.getTime() - i++ * 3_600_000),
       })
       .returning();
     if (d.boostDays) {

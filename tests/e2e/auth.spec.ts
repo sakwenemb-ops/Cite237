@@ -32,7 +32,7 @@ test("sign up: phone → SMS code → name and role → account; then log out", 
   await account.click();
   await expect(page.getByRole("heading", { name: "Bonjour Marie Ngono" })).toBeVisible();
   await expect(page.getByText("Propriétaire").first()).toBeVisible();
-  await expect(page.getByText("Gratuit : 2 annonces actives")).toBeVisible();
+  await expect(page.getByText("Sans forfait : 1 000 FCFA par annonce publiée")).toBeVisible();
   // The full number is never displayed on the account page.
   await expect(page.getByText(/•• ••/)).toBeVisible();
 
