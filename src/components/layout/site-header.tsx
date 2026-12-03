@@ -30,10 +30,10 @@ export function SiteHeader() {
         {t("skip")}
       </a>
       <Container className="flex h-16 items-center justify-between gap-3">
-        <Link href="/" aria-label="Cite237">
+        <Link href="/" aria-label="Cite237" className="shrink-0">
           <Logo />
         </Link>
-        <nav className="flex items-center gap-1.5 sm:gap-3">
+        <nav className="flex min-w-0 items-center gap-1.5 sm:gap-3">
           <Link href="/recherche" className="hidden rounded-lg px-2.5 py-2 text-sm font-semibold text-muted hover:text-ink sm:block">
             {t("search")}
           </Link>

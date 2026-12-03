@@ -18,7 +18,8 @@
     "admin": "Administration",
     "myVisits": "Mes visites",
     "identity": "Vérification d'identité",
-    "deleteAccount": "Supprimer mon compte"
+    "deleteAccount": "Supprimer mon compte",
+    "loginShort": "Connexion"
   },
   "Home": {
     "heroTitle": "Votre prochain chez‑vous à Yaoundé.",

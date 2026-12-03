@@ -10,8 +10,10 @@ export async function AccountButton() {
   const [t, user] = await Promise.all([getTranslations("Nav"), getSessionUser()]);
   if (!user) {
     return (
-      <Link href="/connexion" className={buttonClasses({ variant: "secondary", className: "h-10 px-3 text-sm" })}>
-        {t("login")}
+      <Link href="/connexion" aria-label={t("login")} className={buttonClasses({ variant: "secondary", className: "h-10 whitespace-nowrap px-3 text-sm" })}>
+        {/* Small phones (under 380 px) get the short word so the header never spills past the screen. */}
+        <span className="min-[380px]:hidden">{t("loginShort")}</span>
+        <span className="hidden min-[380px]:inline">{t("login")}</span>
       </Link>
     );
   }
