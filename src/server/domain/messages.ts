@@ -45,6 +45,16 @@ export const TEMPLATES = {
     (p) => `Rappel Cite237 : ${p.tenant} (${p.phone}) vient visiter « ${p.title} » le ${p.when}.`,
     (p) => `Cite237 reminder: ${p.tenant} (${p.phone}) is coming to visit "${p.title}" on ${p.when}.`,
   ),
+  kyc_approved: def(
+    ["link"] as const,
+    (p) => `Cite237 : votre identité d'agent est vérifiée. Avec le forfait Agent Pro, vos annonces affichent le badge « Agent vérifié » : ${p.link}`,
+    (p) => `Cite237: your agent identity is verified. With the Pro Agent plan, your listings show the "Verified agent" badge: ${p.link}`,
+  ),
+  kyc_rejected: def(
+    ["reason", "link"] as const,
+    (p) => `Cite237 : vérification d'identité refusée (${p.reason}). Vous pouvez renvoyer vos documents : ${p.link}`,
+    (p) => `Cite237: identity check refused (${p.reason}). You can send your documents again: ${p.link}`,
+  ),
 } as const;
 
 export type TemplateKey = keyof typeof TEMPLATES;

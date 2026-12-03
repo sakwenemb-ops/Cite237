@@ -18,7 +18,7 @@ import { getMessagingProvider } from "@/server/providers/messaging";
 import { syncPayment } from "./payments";
 
 /** Every function here re-checks the role in the database: the page gate is not the security boundary. */
-async function requireAdmin(database: Db, adminId: string) {
+export async function requireAdmin(database: Db, adminId: string) {
   const [u] = await database.select({ role: users.role, status: users.status }).from(users).where(eq(users.id, adminId)).limit(1);
   if (!u || u.role !== "admin" || u.status !== "active") throw new AppError("forbidden", "admin_only");
 }

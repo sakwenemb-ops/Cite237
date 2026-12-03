@@ -7,6 +7,8 @@ const TABS = [
   { href: "/admin/verifications", key: "verifications" },
   { href: "/admin/utilisateurs", key: "users" },
   { href: "/admin/paiements", key: "payments" },
+  { href: "/admin/identite", key: "kyc" },
+  { href: "/admin/reglages", key: "settings" },
 ] as const;
 
 export async function AdminNav({ current }: { current: (typeof TABS)[number]["href"] }) {

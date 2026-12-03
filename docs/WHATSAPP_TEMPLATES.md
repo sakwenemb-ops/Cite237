@@ -54,3 +54,17 @@ Variables: {{1}} = tenant, {{2}} = phone, {{3}} = title, {{4}} = when
 
 - **fr:** Rappel Cite237 : {{1}} ({{2}}) vient visiter « {{3}} » le {{4}}.
 - **en:** Cite237 reminder: {{1}} ({{2}}) is coming to visit "{{3}}" on {{4}}.
+
+## `kyc_approved`
+
+Variables: {{1}} = link
+
+- **fr:** Cite237 : votre identité d'agent est vérifiée. Avec le forfait Agent Pro, vos annonces affichent le badge « Agent vérifié » : {{1}}
+- **en:** Cite237: your agent identity is verified. With the Pro Agent plan, your listings show the "Verified agent" badge: {{1}}
+
+## `kyc_rejected`
+
+Variables: {{1}} = reason, {{2}} = link
+
+- **fr:** Cite237 : vérification d'identité refusée ({{1}}). Vous pouvez renvoyer vos documents : {{2}}
+- **en:** Cite237: identity check refused ({{1}}). You can send your documents again: {{2}}

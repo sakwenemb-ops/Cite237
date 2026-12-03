@@ -16,7 +16,8 @@
     "verifications": "Vérifications",
     "search": "Rechercher",
     "admin": "Administration",
-    "myVisits": "Mes visites"
+    "myVisits": "Mes visites",
+    "identity": "Vérification d'identité"
   },
   "Home": {
     "heroTitle": "Votre prochain chez‑vous à Yaoundé.",
@@ -462,7 +463,9 @@
       "listings": "Annonces",
       "verifications": "Vérifications",
       "users": "Utilisateurs",
-      "payments": "Paiements"
+      "payments": "Paiements",
+      "settings": "Réglages",
+      "kyc": "Identité agents"
     },
     "todoTitle": "À traiter",
     "todoEmpty": "Rien en attente. Tout est à jour.",
@@ -512,7 +515,12 @@
       "viewing_completed": "visite faite",
       "viewing_no_show": "absent à la visite",
       "viewing_expired": "demande de visite expirée",
-      "listing_publish_paid": "publication d'annonce payée"
+      "listing_publish_paid": "publication d'annonce payée",
+      "setting_changed": "a changé un réglage",
+      "price_changed": "a changé un prix",
+      "kyc_submitted": "a envoyé sa pièce d'identité",
+      "kyc_approved": "a approuvé une identité d'agent",
+      "kyc_rejected": "a refusé une identité d'agent"
     },
     "heldTitle": "{count, plural, =0 {Annonces retenues} one {# annonce retenue} other {# annonces retenues}}",
     "heldHint": "Annonces de comptes qui ont essayé plusieurs fois de mettre un numéro dans le texte. Elles ne sont pas visibles tant que vous ne les validez pas.",
@@ -564,7 +572,8 @@
       "suspended": "Compte suspendu. La personne est déconnectée et ses annonces sont masquées.",
       "reactivated": "Compte réactivé.",
       "strikesReset": "Avertissements remis à zéro.",
-      "rechecked": "Statut mis à jour depuis l'opérateur."
+      "rechecked": "Statut mis à jour depuis l'opérateur.",
+      "saved": "Enregistré."
     },
     "errors": {
       "generic": "Ça n'a pas marché. Réessayez.",
@@ -572,8 +581,50 @@
       "already_decided": "Déjà traité par quelqu'un d'autre. Rechargez la page.",
       "not_yourself": "Vous ne pouvez pas suspendre votre propre compte.",
       "cannot_suspend_admin": "Un administrateur ne peut pas être suspendu ici.",
-      "admin_only": "Réservé aux administrateurs."
-    }
+      "admin_only": "Réservé aux administrateurs.",
+      "invalid_value": "Valeur invalide.",
+      "out_of_range": "Hors des limites autorisées.",
+      "unknown_setting": "Réglage inconnu.",
+      "invalid_price": "Prix invalide : nombre entier entre 100 et 1 000 000 FCFA.",
+      "regular_not_higher": "Le prix barré doit être plus élevé que le prix.",
+      "product_not_found": "Produit introuvable."
+    },
+    "pricesTitle": "Prix",
+    "pricesHint": "Les nouveaux prix s'appliquent aux prochains achats. « Prix barré » = ancien prix affiché barré avec « Offre de lancement » (laisser vide pour l'enlever). Décocher « En vente » retire le produit des tarifs et des choix de paiement.",
+    "price": "Prix (FCFA)",
+    "regularPrice": "Prix barré (FCFA)",
+    "onSale": "En vente",
+    "save": "Enregistrer",
+    "rulesTitle": "Règles de la plateforme",
+    "range": "Entre {min} et {max}.",
+    "settings": {
+      "freeListingLimit": {
+        "label": "Annonces gratuites par compte",
+        "hint": "Au-delà, publier coûte 1 000 FCFA par annonce (0 = toutes payantes)."
+      },
+      "maxUnlocksPerDay": {
+        "label": "Contacts maximum par jour et par personne",
+        "hint": "Limite anti-abus, même avec un abonnement."
+      },
+      "bypassStrikesBeforeReview": {
+        "label": "Avertissements avant contrôle manuel",
+        "hint": "Après ce nombre de numéros cachés dans les annonces, les nouvelles annonces attendent votre validation."
+      },
+      "reconcileWindowHours": {
+        "label": "Vérification des paiements en attente (heures)",
+        "hint": "Durée pendant laquelle un paiement non confirmé est revérifié auprès de Notch Pay."
+      },
+      "viewingRequiresUnlock": {
+        "label": "Réserver une visite demande le contact débloqué",
+        "hint": "Si décoché, tout le monde peut réserver une visite gratuitement."
+      }
+    },
+    "kycHint": "Comparez le visage du selfie avec la pièce, vérifiez que le nom correspond au compte et que la pièce est lisible et valide. Approuver donne le badge « Agent vérifié » aux agents qui ont le forfait Agent Pro.",
+    "kycEmpty": "Aucune pièce d'identité à vérifier.",
+    "last4": "se termine par {digits}",
+    "kycReason": "Motif du refus (envoyé à l'agent)",
+    "kycApprove": "Approuver l'identité",
+    "kycReject": "Refuser"
   },
   "Visits": {
     "boxTitle": "Visiter ce logement",
@@ -671,6 +722,49 @@
       "too_early": "Possible seulement après l'heure de la visite.",
       "invalid_transition": "Déjà traité. Rechargez la page.",
       "forbidden": "Action non autorisée."
+    }
+  },
+  "Kyc": {
+    "title": "Vérification d'identité",
+    "intro": "Les agents qui envoient leur pièce d'identité et prennent le forfait Agent Pro affichent le badge « Agent vérifié » sur leurs annonces. Les chercheurs leur font plus confiance.",
+    "agentsOnly": "La vérification d'identité concerne les comptes agents. Changez de type de compte à l'inscription si vous êtes agent.",
+    "idType": "Pièce d'identité",
+    "types": {
+      "cni": "CNI",
+      "receipt": "Récépissé CNI",
+      "passport": "Passeport"
+    },
+    "photos": {
+      "front": "Recto",
+      "back": "Verso",
+      "selfie": "Selfie avec la pièce"
+    },
+    "takePhoto": "Prendre la photo",
+    "photosHint": "Photos nettes, sans reflet, pièce entière visible. Pour le selfie, tenez la pièce à côté de votre visage.",
+    "last4": "4 derniers caractères du numéro",
+    "last4Hint": "Nous ne gardons jamais le numéro complet.",
+    "agency": "Nom de l'agence (facultatif)",
+    "submit": "Envoyer pour vérification",
+    "sending": "Envoi des photos…",
+    "privacy": "Vos documents ne sont visibles que par vous et l'équipe Cite237. Les données de localisation des photos sont supprimées.",
+    "pending": "Documents reçus. L'équipe Cite237 les vérifie, généralement sous 24 h. Vous serez prévenu par WhatsApp.",
+    "approved": "Identité vérifiée. Avec le forfait Agent Pro, vos annonces affichent le badge « Agent vérifié ».",
+    "seePlans": "Voir le forfait Agent Pro",
+    "rejected": "Vérification refusée : {reason}. Vous pouvez renvoyer vos documents ci-dessous.",
+    "errors": {
+      "generic": "L'envoi n'a pas marché. Vérifiez votre connexion et réessayez.",
+      "photo_missing": "Ajoutez toutes les photos demandées.",
+      "invalid_last4": "Entrez exactement 4 chiffres ou lettres.",
+      "invalid_id_type": "Choisissez le type de pièce.",
+      "agency_too_long": "Nom d'agence trop long.",
+      "too_large": "Photo trop lourde.",
+      "already_pending": "Vos documents sont déjà en cours de vérification.",
+      "already_approved": "Votre identité est déjà vérifiée.",
+      "agents_only": "Réservé aux comptes agents.",
+      "login_required": "Reconnectez-vous.",
+      "unsupported_format": "Format non pris en charge : envoyez une photo JPEG, PNG ou WebP.",
+      "too_small": "Photo trop petite pour être lisible.",
+      "corrupt": "Ce fichier n'est pas une image valide."
     }
   }
 }

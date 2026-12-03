@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { getSessionUser } from "@/server/dal/session";
 import { readMediaForViewer } from "@/server/services/media";
 import { readEvidencePhoto } from "@/server/services/verification";
+import { readKycPhoto } from "@/server/services/kyc";
 
 /** GET /api/media/listings/{listingId}/{uuid}.webp — public once moderated; otherwise owner-only. */
 export async function GET(_req: NextRequest, ctx: RouteContext<"/api/media/[...key]">) {
@@ -17,6 +18,14 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/media/[...k
     if (!evidence) return new NextResponse(null, { status: 404 });
     return new NextResponse(new Uint8Array(evidence.data), {
       headers: { "Content-Type": evidence.contentType, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },
+    });
+  }
+  // Agent ID documents: the person and admins only, never cached.
+  if (/^kyc\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/i.test(storageKey)) {
+    const doc = await readKycPhoto(storageKey, viewer?.id ?? null);
+    if (!doc) return new NextResponse(null, { status: 404 });
+    return new NextResponse(new Uint8Array(doc.data), {
+      headers: { "Content-Type": doc.contentType, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },
     });
   }
   if (!/^listings\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/i.test(storageKey)) return new NextResponse(null, { status: 404 });

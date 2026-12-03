@@ -12,7 +12,10 @@ const DOUALA_NEIGHBOURHOODS = ["Bonamoussadi", "Bonapriso", "Akwa", "Makepe", "K
 const slugify = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-/** Idempotent: upserts the catalogue (prices updated) and places. */
+/**
+ * Idempotent: inserts missing products and places. For existing products it refreshes names, durations and
+ * features but never prices or the on/off switch, which admins set from /admin/reglages.
+ */
 export async function seedReferenceData(database: DbOrTx) {
   for (const p of LAUNCH_CATALOG) {
     const values = {
@@ -28,7 +31,8 @@ export async function seedReferenceData(database: DbOrTx) {
       features: p.features ?? {},
       sortOrder: p.sortOrder,
     };
-    await database.insert(products).values(values).onConflictDoUpdate({ target: products.code, set: values });
+    const descriptive = { kind: values.kind, audience: values.audience, nameFr: values.nameFr, nameEn: values.nameEn, durationDays: values.durationDays, creditQuantity: values.creditQuantity, features: values.features, sortOrder: values.sortOrder };
+    await database.insert(products).values(values).onConflictDoUpdate({ target: products.code, set: descriptive });
   }
 
   for (const [slug, name, hoods, active] of [

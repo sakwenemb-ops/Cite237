@@ -28,9 +28,10 @@ Cite237 is a verified house and apartment listing platform for Cameroon, launchi
 - ✅ Phase 5: search page `/recherche` (filters in the URL, plain GET form, price sorts ignore boosts) and admin dashboard `/admin` (to-do, money, held listings, flagged photos, users with suspend, payments with re-check) (DECISIONS 020).
 - ✅ Phase 6: visits. Owner offers times (manage page) → house hunter books on the listing page (needs the contact unlocked) → owner confirms → WhatsApp confirmation + reminders 24 h / 2 h before, SMS fallback, outbox with retries. `/mes-visites`, channel choice on `/compte`. Cron `GET /api/cron/notifications` every 5 min. WhatsApp templates to submit: `docs/WHATSAPP_TEMPLATES.md` (DECISIONS 021).
 - ✅ Phase 7 (revised): **Notch Pay** is the aggregator (DECISIONS 022). **Cite237 never holds rent money**: protected payments were built then removed (DECISIONS 023). Business model now: **Contacts subscription 1 500 FCFA / 7 days for everyone** (`CONTACTS_7D`, shown first) + **1 000 FCFA to publish each listing, once** (`PUBLISH_LISTING`, `listings.publish_paid_at`, `freeListingLimit` = 0; plans still cover their quota). All older products kept.
-- ⏭ **Next: Phase 8** (docs/PLAN.md §9): admin & analytics remainder (settings screen, KYC review), then Phase 9 launch hardening.
-- Not yet built from earlier phases: agent KYC upload/review (Verified Agent badge needs `kyc_status=approved`), map on search, PWA offline caching, admin settings/ledger screens (Phase 8 remainder).
-- Before launch: Notch Pay account (test mode first) + keys + webhook, SMS provider, S3/R2 storage, OCR provider, WhatsApp Business account + 13 approved templates, owner decision on the 7-day Hunter Pass (1 000) vs the Contacts subscription (1 500).
+- ✅ Phase 8: `/admin/reglages` (prices, "was" prices, on/off, 5 platform rules; seed no longer overwrites prices) and agent ID checks (`/compte/identite` upload → `/admin/identite` approve/refuse → "Agent vérifié" with Pro Agent) (DECISIONS 024).
+- ⏭ **Next: Phase 9** (docs/PLAN.md §9): launch hardening (security review, performance on slow 3G, error monitoring, backups, legal pages, real providers in test mode).
+- Not yet built: map on search, PWA offline caching.
+- Before launch: Notch Pay account (test mode first) + keys + webhook, SMS provider, S3/R2 storage, OCR provider, WhatsApp Business account + 15 approved templates, owner decision on the 7-day Hunter Pass (1 000) vs the Contacts subscription (1 500) — now changeable in /admin/reglages.
 - Open business items: test every Notch Pay call in its test mode; grant plan-included boost days automatically; OCR worker and photo watermarking; legal review of terms, refunds and VAT.
 
 ## Stack and conventions

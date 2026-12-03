@@ -7,12 +7,14 @@ import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getSessionUser } from "@/server/dal/session";
 import { AppError } from "@/server/errors";
+import { updateProduct, updateSetting } from "@/server/services/admin-settings";
+import { decideKyc } from "@/server/services/kyc";
 import { decideHeldListing, decidePhoto, recheckPayment, resetStrikes, setUserStatus } from "@/server/services/admin";
 
 export type AState = { error?: string; ok?: string };
 
 const UUID = /^[0-9a-f-]{36}$/i;
-const KNOWN = new Set(["reason_required", "already_decided", "not_yourself", "cannot_suspend_admin", "admin_only"]);
+const KNOWN = new Set(["reason_required", "already_decided", "not_yourself", "cannot_suspend_admin", "admin_only", "invalid_value", "out_of_range", "unknown_setting", "invalid_price", "regular_not_higher", "product_not_found"]);
 
 function formLocale(form: FormData): "fr" | "en" {
   const l = String(form.get("locale") ?? "");
@@ -70,4 +72,24 @@ export async function recheckPaymentAction(_p: AState, form: FormData): Promise<
   const reference = String(form.get("reference") ?? "");
   if (!UUID.test(reference)) return { error: "generic" };
   return run(form, (a) => recheckPayment(a, reference), "rechecked");
+}
+
+export async function settingAction(_p: AState, form: FormData): Promise<AState> {
+  const key = String(form.get("key") ?? "").slice(0, 60);
+  const value = String(form.get("value") ?? "").slice(0, 20);
+  return run(form, (a) => updateSetting(a, key, value), "saved");
+}
+
+export async function productAction(_p: AState, form: FormData): Promise<AState> {
+  const code = String(form.get("code") ?? "").slice(0, 60);
+  return run(
+    form,
+    (a) => updateProduct(a, code, { price: String(form.get("price") ?? ""), regular: String(form.get("regular") ?? ""), active: form.get("active") === "on" }),
+    "saved",
+  );
+}
+
+export async function kycDecisionAction(_p: AState, form: FormData): Promise<AState> {
+  const approve = form.get("decision") === "approve";
+  return run(form, (a) => decideKyc(a, id(form, "submissionId"), approve ? { approve: true } : { approve: false, reason: text(form, "reason") ?? "" }), approve ? "approved" : "blocked");
 }

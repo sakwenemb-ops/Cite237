@@ -348,6 +348,38 @@ export const notifications = pgTable(
   (t) => [index("notifications_due_idx").on(t.status, t.nextAttemptAt)],
 );
 
+/* ───────────────────────── Agent ID checks (KYC) ───────────────────────── */
+
+export const idDocumentType = pgEnum("id_document_type", ["cni", "passport", "receipt"]);
+
+/**
+ * One row per submission (resubmitting after a rejection adds a row). users.kyc_status mirrors the latest.
+ * Photos are private (admins + the person only). We never store the full ID number: last 4 digits only.
+ */
+export const kycSubmissions = pgTable(
+  "kyc_submissions",
+  {
+    id: id(),
+    userId: uuid("user_id").notNull().references(() => users.id),
+    status: kycStatus("status").notNull().default("pending"),
+    idType: idDocumentType("id_type").notNull(),
+    idNumberLast4: text("id_number_last4").notNull(),
+    agencyName: text("agency_name"),
+    idFrontKey: text("id_front_key").notNull(),
+    idBackKey: text("id_back_key"),
+    selfieKey: text("selfie_key").notNull(),
+    reviewedBy: uuid("reviewed_by").references(() => users.id),
+    reviewedAt: ts("reviewed_at"),
+    rejectionReason: text("rejection_reason"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("kyc_user_idx").on(t.userId, t.createdAt),
+    uniqueIndex("kyc_one_pending_uq").on(t.userId).where(sql`status = 'pending'`),
+    check("kyc_last4", sql`${t.idNumberLast4} ~ '^[0-9A-Z]{4}$'`),
+  ],
+);
+
 /* ───────────────────────── Catalogue ───────────────────────── */
 
 /** Every sellable item. Prices live here (not in code) so they can change without a deploy. */
