@@ -27,7 +27,8 @@ const ts = (name: string) => timestamp(name, { withTimezone: true });
 /** "Verified agent" is not a role: it is an agent with approved KYC + an active Pro Agent plan. */
 export const userRole = pgEnum("user_role", ["tenant", "landlord", "agent", "verifier", "admin"]);
 export const kycStatus = pgEnum("kyc_status", ["not_submitted", "pending", "approved", "rejected"]);
-export const userStatus = pgEnum("user_status", ["active", "suspended"]);
+/** "deleted": the person deleted their account; personal data was erased (DECISIONS 025). */
+export const userStatus = pgEnum("user_status", ["active", "suspended", "deleted"]);
 export const listingStatus = pgEnum("listing_status", [
   "draft",
   "pending_review",

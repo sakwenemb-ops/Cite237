@@ -10,6 +10,7 @@ import { safeNextPath } from "@/server/domain/otp";
 import { AppError } from "@/server/errors";
 import { unlockContact } from "@/server/services/contact";
 import { startPurchase } from "@/server/services/payments";
+import { reportError } from "@/server/observability";
 
 function formLocale(form: FormData): "fr" | "en" {
   const l = String(form.get("locale") ?? "");
@@ -33,7 +34,7 @@ export async function unlockContactAction(_prev: UnlockState, form: FormData): P
     if (err instanceof AppError && (err.code === "payment_required" || err.code === "rate_limited" || err.code === "not_found")) {
       return { error: err.code };
     }
-    console.error("[cite237] unlock failed", err);
+    void reportError(err, { where: "unlock failed" });
     return { error: "generic" };
   }
   refresh(); // re-render the listing with the number visible
@@ -41,7 +42,7 @@ export async function unlockContactAction(_prev: UnlockState, form: FormData): P
 }
 
 export type CheckoutState = {
-  error?: "invalid_input" | "forbidden" | "not_found" | "conflict" | "provider_unavailable" | "generic";
+  error?: "invalid_input" | "forbidden" | "not_found" | "conflict" | "provider_unavailable" | "rate_limited" | "generic";
 };
 
 /**
@@ -67,11 +68,11 @@ export async function startCheckoutAction(_prev: CheckoutState, form: FormData):
     reference = payment.reference;
   } catch (err) {
     if (err instanceof AppError) {
-      const known = ["invalid_input", "forbidden", "not_found", "conflict", "provider_unavailable"] as const;
+      const known = ["invalid_input", "forbidden", "not_found", "conflict", "provider_unavailable", "rate_limited"] as const;
       const code = known.find((k) => k === err.code);
       if (code) return { error: code };
     }
-    console.error("[cite237] checkout failed", err);
+    void reportError(err, { where: "checkout failed" });
     return { error: "generic" };
   }
 

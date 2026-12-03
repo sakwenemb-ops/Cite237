@@ -15,6 +15,7 @@ import {
   requestVerification,
   submitVisit,
 } from "@/server/services/verification";
+import { reportError } from "@/server/observability";
 
 function formLocale(form: FormData): "fr" | "en" {
   const l = String(form.get("locale") ?? "");
@@ -30,7 +31,7 @@ function errorKey(err: unknown) {
     if (KNOWN.has(err.message)) return err.message;
     if (KNOWN.has(err.code)) return err.code;
   }
-  console.error("[cite237] verification action failed", err);
+  void reportError(err, { where: "verification action failed" });
   return "generic";
 }
 async function user(form: FormData) {

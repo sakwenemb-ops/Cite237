@@ -17,7 +17,9 @@
     "db:seed": "tsx --tsconfig tsconfig.json scripts/seed.mts",
     "db:seed:demo": "tsx --tsconfig tsconfig.json scripts/seed-demo.mts",
     "staff": "tsx --tsconfig tsconfig.json scripts/staff.mts",
-    "whatsapp:templates": "tsx --tsconfig tsconfig.json scripts/whatsapp-templates.mts"
+    "whatsapp:templates": "tsx --tsconfig tsconfig.json scripts/whatsapp-templates.mts",
+    "launch:check": "tsx --tsconfig tsconfig.json scripts/launch-check.mts",
+    "db:backup": "bash scripts/backup.sh"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",

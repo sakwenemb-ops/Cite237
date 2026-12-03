@@ -32,10 +32,37 @@ export type PaymentView = {
  * 3) Ask the aggregator to send the Mobile Money prompt to the payer's phone.
  * Nothing is granted here — only after the provider confirms success (webhook or polling).
  */
+/**
+ * Each payment sends a Mobile Money approval prompt to a phone. These limits stop anyone using Cite237 to
+ * flood a number with prompts (their own account, or someone else's number typed into the form).
+ */
+export const PROMPT_LIMITS = { perUser: { max: 5, minutes: 10 }, perPhone: { max: 6, minutes: 60 } } as const;
+
+async function checkPromptLimits(database: Db, userId: string, phone: string, idempotencyKey: string) {
+  const [replay] = await database
+    .select({ id: paymentTransactions.id })
+    .from(paymentTransactions)
+    .where(and(eq(paymentTransactions.userId, userId), eq(paymentTransactions.idempotencyKey, idempotencyKey)))
+    .limit(1);
+  if (replay) return; // a double tap returns the first attempt: no new prompt
+  const since = (m: number) => sql`now() - make_interval(mins => ${m})`;
+  const [{ byUser, byPhone }] = await database
+    .select({
+      byUser: sql<number>`count(*) filter (where ${paymentTransactions.userId} = ${userId} and ${paymentTransactions.createdAt} > ${since(PROMPT_LIMITS.perUser.minutes)})`.mapWith(Number),
+      byPhone: sql<number>`count(*) filter (where ${paymentTransactions.payerPhone} = ${phone} and ${paymentTransactions.createdAt} > ${since(PROMPT_LIMITS.perPhone.minutes)})`.mapWith(Number),
+    })
+    .from(paymentTransactions)
+    .where(or(eq(paymentTransactions.userId, userId), eq(paymentTransactions.payerPhone, phone)));
+  if (byUser >= PROMPT_LIMITS.perUser.max || byPhone >= PROMPT_LIMITS.perPhone.max) {
+    throw new AppError("rate_limited", "Trop de demandes de paiement. Réessayez dans quelques minutes.");
+  }
+}
+
 export async function startPurchase(input: StartPurchaseInput, database: Db = db): Promise<PaymentView> {
   const phone = normalizeCameroonMobile(input.phone);
   if (!phone) throw new AppError("invalid_input", "Numéro MTN ou Orange camerounais invalide");
   if (!/^[\w-]{8,100}$/.test(input.idempotencyKey)) throw new AppError("invalid_input", "Idempotency-Key invalide");
+  await checkPromptLimits(database, input.userId, phone, input.idempotencyKey);
 
   const [product] = await database
     .select()

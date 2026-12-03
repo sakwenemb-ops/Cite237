@@ -2,6 +2,7 @@ import { unstable_rethrow } from "next/navigation";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { AppError } from "./errors";
+import { reportError } from "@/server/observability";
 
 /** Uniform JSON errors for route handlers. Unknown errors are logged and hidden. */
 export function toErrorResponse(err: unknown): NextResponse {
@@ -12,7 +13,7 @@ export function toErrorResponse(err: unknown): NextResponse {
   if (err instanceof ZodError) {
     return NextResponse.json({ error: { code: "invalid_input", issues: err.issues.map((i) => i.path.join(".")) } }, { status: 400 });
   }
-  console.error("[cite237] unhandled error", err);
+  void reportError(err, { where: "unhandled error" });
   return NextResponse.json({ error: { code: "internal", message: "Erreur interne" } }, { status: 500 });
 }
 

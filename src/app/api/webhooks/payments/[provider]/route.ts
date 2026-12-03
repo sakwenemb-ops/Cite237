@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isProviderName } from "@/server/providers/payments";
 import { handlePaymentWebhook } from "@/server/services/payments";
+import { reportError } from "@/server/observability";
 
 /**
  * Aggregator callbacks: /api/webhooks/payments/{campay|notchpay|fapshi}
@@ -24,7 +25,7 @@ async function handle(req: NextRequest, ctx: RouteContext<"/api/webhooks/payment
     });
     return NextResponse.json({ ok: outcome.httpStatus === 200, result: outcome.result }, { status: outcome.httpStatus });
   } catch (err) {
-    console.error("[cite237] webhook error", provider, err);
+    void reportError(err, { where: "webhook error" });
     return NextResponse.json({ ok: false }, { status: 500 });
   }
 }

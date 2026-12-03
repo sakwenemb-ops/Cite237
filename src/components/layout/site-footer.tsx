@@ -13,9 +13,11 @@ export function SiteFooter() {
           <Logo inverted />
           <p className="max-w-xs text-forest-300">{t("tagline")}</p>
         </div>
-        <nav className="flex gap-5 font-semibold">
+        <nav className="flex flex-wrap gap-x-5 gap-y-2 font-semibold">
           <Link href="/" className="hover:text-white">{nav("home")}</Link>
           <Link href="/tarifs" className="hover:text-white">{nav("pricing")}</Link>
+          <Link href="/conditions" className="hover:text-white">{t("terms")}</Link>
+          <Link href="/confidentialite" className="hover:text-white">{t("privacy")}</Link>
         </nav>
         <p className="text-forest-300 sm:col-span-2">© 2026 Cite237. {t("rights")}</p>
       </Container>

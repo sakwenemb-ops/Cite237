@@ -23,11 +23,11 @@ test("agent sends their ID → admin approves → agent sees it's verified", asy
   const admin = await (await browser.newContext({ baseURL: "http://localhost:3000", locale: "fr-FR", extraHTTPHeaders: { "x-forwarded-for": randomIp() } })).newPage();
   await loginExisting(admin, await createStaff("admin", "Admin KYC"));
   await admin.goto("/admin/identite");
-  const card = admin.getByRole("listitem").filter({ hasText: `+237 ${phone[0]} ${phone.slice(1, 3)}` });
+  const card = admin.getByRole("listitem").filter({ hasText: `+237 ${phone[0]} ${phone.slice(1, 3)} ${phone.slice(3, 5)} ${phone.slice(5, 7)} ${phone.slice(7)}` });
   await expect(card.getByText("CNI · se termine par 4821 · Agence Mfoundi")).toBeVisible();
   await expect(card.getByRole("img")).toHaveCount(3);
   await card.getByRole("button", { name: "Approuver l'identité" }).click();
-  await expect(admin.getByRole("listitem").filter({ hasText: `+237 ${phone[0]} ${phone.slice(1, 3)}` })).toHaveCount(0);
+  await expect(admin.getByRole("listitem").filter({ hasText: `+237 ${phone[0]} ${phone.slice(1, 3)} ${phone.slice(3, 5)} ${phone.slice(5, 7)} ${phone.slice(7)}` })).toHaveCount(0);
 
   await page.reload();
   await expect(page.getByText(/Identité vérifiée/)).toBeVisible();

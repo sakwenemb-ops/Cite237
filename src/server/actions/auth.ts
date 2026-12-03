@@ -11,6 +11,8 @@ import { safeNextPath } from "@/server/domain/otp";
 import { AppError } from "@/server/errors";
 import { completeOnboarding, ONBOARDING_ROLES, requestOtp, verifyOtp, type OnboardingRole } from "@/server/services/auth";
 import { deleteSession } from "@/server/services/sessions";
+import { deleteAccount } from "@/server/services/account";
+import { reportError } from "@/server/observability";
 
 /**
  * Who is signed in changed: drop every page the browser has cached
@@ -66,7 +68,7 @@ function toAuthError(err: unknown): AuthError {
         return { key: err.message };
     }
   }
-  console.error("[cite237] auth error", err);
+  void reportError(err, { where: "auth error" });
   return { key: "generic" };
 }
 
@@ -137,4 +139,23 @@ export async function logoutAction(form: FormData): Promise<void> {
   await clearSessionCookie();
   signedInStateChanged();
   redirect(getPathname({ href: "/", locale }));
+}
+
+export type DeleteState = { error?: "confirm_word" | "staff_account" | "generic" };
+
+/** Right to erasure: the person deletes their own account, then lands on the home page logged out. */
+export async function deleteAccountAction(_prev: DeleteState, form: FormData): Promise<DeleteState> {
+  const locale = formLocale(form);
+  const user = await getSessionUser();
+  if (!user) redirect(getPathname({ href: "/connexion", locale }));
+  try {
+    await deleteAccount(user.id, String(form.get("confirm") ?? ""));
+  } catch (err) {
+    if (err instanceof AppError && (err.message === "confirm_word" || err.message === "staff_account")) return { error: err.message };
+    void reportError(err, { where: "delete account" });
+    return { error: "generic" };
+  }
+  await clearSessionCookie();
+  signedInStateChanged();
+  redirect(getPathname({ href: { pathname: "/", query: { compte: "supprime" } }, locale }));
 }

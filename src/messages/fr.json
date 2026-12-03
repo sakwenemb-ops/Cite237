@@ -17,7 +17,8 @@
     "search": "Rechercher",
     "admin": "Administration",
     "myVisits": "Mes visites",
-    "identity": "Vérification d'identité"
+    "identity": "Vérification d'identité",
+    "deleteAccount": "Supprimer mon compte"
   },
   "Home": {
     "heroTitle": "Votre prochain chez‑vous à Yaoundé.",
@@ -88,7 +89,9 @@
   },
   "Footer": {
     "tagline": "La confiance d'abord, pour louer au Cameroun.",
-    "rights": "Tous droits réservés."
+    "rights": "Tous droits réservés.",
+    "terms": "Conditions",
+    "privacy": "Confidentialité"
   },
   "NotFound": {
     "title": "Page introuvable",
@@ -167,7 +170,8 @@
     "freePlan": "Sans forfait : 1 000 FCFA par annonce publiée",
     "seePricing": "Voir les offres",
     "logout": "Se déconnecter",
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "consent": "En continuant, vous acceptez les <terms>Conditions d'utilisation</terms> et la <privacy>Politique de confidentialité</privacy>. Réservé aux 18 ans et plus."
   },
   "Detail": {
     "back": "Retour aux annonces",
@@ -234,7 +238,8 @@
       "not_found": "Offre introuvable.",
       "conflict": "Seules les annonces publiées peuvent être mises à la une.",
       "provider_unavailable": "Le service de paiement est indisponible. Réessayez dans un instant.",
-      "generic": "Une erreur est survenue. Réessayez."
+      "generic": "Une erreur est survenue. Réessayez.",
+      "rate_limited": "Trop de demandes de paiement d'affilée. Attendez quelques minutes, puis réessayez."
     }
   },
   "Publisher": {
@@ -520,7 +525,8 @@
       "price_changed": "a changé un prix",
       "kyc_submitted": "a envoyé sa pièce d'identité",
       "kyc_approved": "a approuvé une identité d'agent",
-      "kyc_rejected": "a refusé une identité d'agent"
+      "kyc_rejected": "a refusé une identité d'agent",
+      "account_deleted": "a supprimé son compte"
     },
     "heldTitle": "{count, plural, =0 {Annonces retenues} one {# annonce retenue} other {# annonces retenues}}",
     "heldHint": "Annonces de comptes qui ont essayé plusieurs fois de mettre un numéro dans le texte. Elles ne sont pas visibles tant que vous ne les validez pas.",
@@ -766,5 +772,26 @@
       "too_small": "Photo trop petite pour être lisible.",
       "corrupt": "Ce fichier n'est pas une image valide."
     }
+  },
+  "DeleteAccount": {
+    "title": "Supprimer mon compte",
+    "what": "Ce qui sera effacé",
+    "erased": [
+      "Votre nom et votre numéro de téléphone",
+      "Vos annonces et leurs photos (retirées tout de suite)",
+      "Vos documents d'identité d'agent",
+      "Vos visites prévues (les personnes concernées sont prévenues)"
+    ],
+    "kept": "Nous gardons seulement les reçus de paiement, sans votre numéro complet, pour la durée légale de conservation comptable. Les abonnements en cours sont perdus et ne sont pas remboursés.",
+    "irreversible": "Ce n'est pas annulable. Vous pourrez créer un nouveau compte plus tard avec le même numéro.",
+    "confirmLabel": "Pour confirmer, écrivez SUPPRIMER",
+    "submit": "Supprimer définitivement mon compte",
+    "cancel": "Annuler, revenir à mon compte",
+    "errors": {
+      "confirm_word": "Écrivez SUPPRIMER pour confirmer.",
+      "staff_account": "Les comptes de l'équipe Cite237 se ferment par un administrateur.",
+      "generic": "Ça n'a pas marché. Réessayez."
+    },
+    "done": "Votre compte a été supprimé."
   }
 }

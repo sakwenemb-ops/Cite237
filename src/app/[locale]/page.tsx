@@ -26,6 +26,9 @@ export default function HomePage({ searchParams }: PageProps<"/[locale]">) {
           <h1 className="hero-sign font-sign text-balance max-w-[14ch] text-[2.6rem] sm:text-[4.25rem] lg:max-w-[20ch] lg:text-[5rem]">{t("heroTitle")}</h1>
           <p className="mt-4 max-w-[46ch] text-lg text-forest-100 sm:text-xl">{t("heroSubtitle")}</p>
           <Suspense fallback={<ChipsSkeleton label={t("pickNeighbourhood")} />}>
+            <Suspense fallback={null}>
+              <DeletedNotice searchParams={searchParams} />
+            </Suspense>
             <NeighbourhoodChips searchParams={searchParams} />
           </Suspense>
         </Container>
@@ -231,4 +234,11 @@ function OwnerCta() {
       </div>
     </section>
   );
+}
+
+/** Shown once after someone deletes their account. */
+async function DeletedNotice({ searchParams }: { searchParams: SP }) {
+  if ((await searchParams).compte !== "supprime") return null;
+  const t = await getTranslations("DeleteAccount");
+  return <p role="status" className="mb-4 rounded-[var(--radius-control)] bg-white/10 px-4 py-3 font-semibold text-white">{t("done")}</p>;
 }

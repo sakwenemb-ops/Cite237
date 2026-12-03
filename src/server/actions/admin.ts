@@ -10,6 +10,7 @@ import { AppError } from "@/server/errors";
 import { updateProduct, updateSetting } from "@/server/services/admin-settings";
 import { decideKyc } from "@/server/services/kyc";
 import { decideHeldListing, decidePhoto, recheckPayment, resetStrikes, setUserStatus } from "@/server/services/admin";
+import { reportError } from "@/server/observability";
 
 export type AState = { error?: string; ok?: string };
 
@@ -22,7 +23,7 @@ function formLocale(form: FormData): "fr" | "en" {
 }
 function errorKey(err: unknown) {
   if (err instanceof AppError && KNOWN.has(err.message)) return err.message;
-  console.error("[cite237] admin action failed", err);
+  void reportError(err, { where: "admin action failed" });
   return "generic";
 }
 /** Session check here; the service checks the admin role again in the database. */

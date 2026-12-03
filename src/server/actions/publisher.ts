@@ -16,6 +16,7 @@ import {
   updateListingDetails,
   type StatusAction,
 } from "@/server/services/publishing";
+import { reportError } from "@/server/observability";
 
 function formLocale(form: FormData): "fr" | "en" {
   const l = String(form.get("locale") ?? "");
@@ -33,7 +34,7 @@ function errorKey(err: unknown): string {
     if (KNOWN.has(err.code)) return err.code;
     if (KNOWN.has(err.message)) return err.message;
   }
-  console.error("[cite237] publisher action failed", err);
+  void reportError(err, { where: "publisher action failed" });
   return "generic";
 }
 
@@ -128,7 +129,7 @@ export async function photoAction(form: FormData): Promise<void> {
     if (form.get("op") === "delete") await deleteListingPhoto(user.id, mediaId);
     if (form.get("op") === "cover") await makeCover(user.id, mediaId);
   } catch (err) {
-    console.error("[cite237] photo action failed", err);
+    void reportError(err, { where: "photo action failed" });
   }
   refresh();
 }

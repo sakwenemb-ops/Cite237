@@ -133,6 +133,9 @@ async function Account() {
           </button>
         </form>
       </div>
+      <p className="border-t border-line pt-6">
+        <Link href="/compte/supprimer" className="text-sm font-semibold text-danger underline underline-offset-4">{tNav("deleteAccount")}</Link>
+      </p>
     </div>
   );
 }

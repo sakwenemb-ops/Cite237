@@ -3,6 +3,7 @@ import { db, type Db, type DbOrTx } from "@/server/db";
 import { notifications } from "@/server/db/schema";
 import { renderText, whatsappTemplate, type Locale, type TemplateKey, type TemplateParams } from "@/server/domain/messages";
 import { getMessagingProvider, MessagingError } from "@/server/providers/messaging";
+import { reportError } from "@/server/observability";
 
 export const MAX_ATTEMPTS = 4;
 /** Wait before retry n (minutes): 1, 5, 30. */
@@ -81,7 +82,7 @@ export async function deliver(id: string, database: Db = db, now = new Date()): 
       return "sent";
     } catch (err) {
       errors.push(err instanceof MessagingError ? err.message : `${channel}: ${(err as Error).message}`);
-      if (!(err instanceof MessagingError)) console.error("[cite237] messaging failed", err);
+      if (!(err instanceof MessagingError)) void reportError(err, { where: "messaging failed" });
     }
   }
   await database.update(notifications).set({ status: "failed", lastError: errors.join(" | ").slice(0, 500) }).where(eq(notifications.id, id));
@@ -90,7 +91,7 @@ export async function deliver(id: string, database: Db = db, now = new Date()): 
 
 /** Best effort right after an action; anything that fails is picked up by the cron. */
 export async function deliverNow(ids: (string | null)[], database: Db = db): Promise<void> {
-  for (const id of ids) if (id) await deliver(id, database).catch((e) => console.error("[cite237] deliverNow", e));
+  for (const id of ids) if (id) await deliver(id, database).catch((e) => void reportError(e, { where: "deliverNow" }));
 }
 
 /** Cron: send everything due (new and retries). */

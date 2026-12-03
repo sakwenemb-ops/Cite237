@@ -17,7 +17,8 @@
     "search": "Search",
     "admin": "Admin",
     "myVisits": "My visits",
-    "identity": "Identity check"
+    "identity": "Identity check",
+    "deleteAccount": "Delete my account"
   },
   "Home": {
     "heroTitle": "Your next home in Yaoundé.",
@@ -88,7 +89,9 @@
   },
   "Footer": {
     "tagline": "Trust first, for renting in Cameroon.",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "terms": "Terms",
+    "privacy": "Privacy"
   },
   "NotFound": {
     "title": "Page not found",
@@ -167,7 +170,8 @@
     "freePlan": "No plan: 1,000 FCFA per published listing",
     "seePricing": "See offers",
     "logout": "Log out",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "consent": "By continuing, you accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>. 18+ only."
   },
   "Detail": {
     "back": "Back to listings",
@@ -234,7 +238,8 @@
       "not_found": "Offer not found.",
       "conflict": "Only published listings can be featured.",
       "provider_unavailable": "The payment service is unavailable. Try again in a moment.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "rate_limited": "Too many payment requests in a row. Wait a few minutes, then try again."
     }
   },
   "Publisher": {
@@ -520,7 +525,8 @@
       "price_changed": "changed a price",
       "kyc_submitted": "sent their ID",
       "kyc_approved": "approved an agent's identity",
-      "kyc_rejected": "refused an agent's identity"
+      "kyc_rejected": "refused an agent's identity",
+      "account_deleted": "deleted their account"
     },
     "heldTitle": "{count, plural, =0 {Listings on hold} one {# listing on hold} other {# listings on hold}}",
     "heldHint": "Listings from accounts that repeatedly tried to put a phone number in the text. They stay hidden until you approve them.",
@@ -766,5 +772,26 @@
       "too_small": "Photo too small to read.",
       "corrupt": "This file isn't a valid image."
     }
+  },
+  "DeleteAccount": {
+    "title": "Delete my account",
+    "what": "What will be erased",
+    "erased": [
+      "Your name and phone number",
+      "Your listings and their photos (removed right away)",
+      "Your agent ID documents",
+      "Your planned visits (the people concerned are told)"
+    ],
+    "kept": "We only keep payment receipts, without your full number, for the legal accounting retention period. Current subscriptions are lost and not refunded.",
+    "irreversible": "This can't be undone. You can create a new account later with the same number.",
+    "confirmLabel": "To confirm, type DELETE",
+    "submit": "Permanently delete my account",
+    "cancel": "Cancel, back to my account",
+    "errors": {
+      "confirm_word": "Type DELETE to confirm.",
+      "staff_account": "Cite237 team accounts are closed by an admin.",
+      "generic": "That didn't work. Try again."
+    },
+    "done": "Your account has been deleted."
   }
 }

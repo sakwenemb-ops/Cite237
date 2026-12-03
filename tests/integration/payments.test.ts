@@ -188,3 +188,22 @@ describe("subscriptions", () => {
     expect(Math.round(span / 86_400_000)).toBe(120);
   });
 });
+
+describe("Mobile Money prompt limits", () => {
+  it("one account can't fire more than 5 prompts in 10 minutes; a double tap doesn't count", async () => {
+    const u = await createUser("tenant");
+    const key = crypto.randomUUID();
+    for (let i = 0; i < 5; i++) await startPurchase({ userId: u.id, productCode: "CONTACT_1", phone: "677123456", idempotencyKey: i === 0 ? key : crypto.randomUUID() });
+    await expect(startPurchase({ userId: u.id, productCode: "CONTACT_1", phone: "677123456", idempotencyKey: key })).resolves.toBeTruthy(); // replay
+    await expect(startPurchase({ userId: u.id, productCode: "CONTACT_1", phone: "677123456", idempotencyKey: crypto.randomUUID() })).rejects.toMatchObject({ code: "rate_limited" });
+  });
+
+  it("one phone number can't be flooded from several accounts", async () => {
+    for (let i = 0; i < 6; i++) {
+      const u = await createUser("tenant");
+      await startPurchase({ userId: u.id, productCode: "CONTACT_1", phone: "699887766", idempotencyKey: crypto.randomUUID() });
+    }
+    const attacker = await createUser("tenant");
+    await expect(startPurchase({ userId: attacker.id, productCode: "CONTACT_1", phone: "699887766", idempotencyKey: crypto.randomUUID() })).rejects.toMatchObject({ code: "rate_limited" });
+  });
+});

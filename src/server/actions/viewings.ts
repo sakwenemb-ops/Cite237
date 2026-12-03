@@ -11,6 +11,7 @@ import { db } from "@/server/db";
 import { users } from "@/server/db/schema";
 import { AppError } from "@/server/errors";
 import { addSlot, bookViewing, cancelSlot, changeViewing } from "@/server/services/viewings";
+import { reportError } from "@/server/observability";
 
 export type VisitState = { error?: string; ok?: string };
 
@@ -26,7 +27,7 @@ function formLocale(form: FormData): "fr" | "en" {
 }
 function errorKey(err: unknown) {
   if (err instanceof AppError && KNOWN.has(err.message)) return err.message;
-  console.error("[cite237] visit action failed", err);
+  void reportError(err, { where: "visit action failed" });
   return "generic";
 }
 async function me(form: FormData) {

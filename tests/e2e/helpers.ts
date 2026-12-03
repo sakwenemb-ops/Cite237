@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { expect, type BrowserContext, type Page } from "@playwright/test";
 import { Pool } from "pg";
 
