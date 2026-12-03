@@ -6,11 +6,20 @@ const s8 = devices["Galaxy S8"];
 test.use({ viewport: s8.viewport, userAgent: s8.userAgent, deviceScaleFactor: s8.deviceScaleFactor, isMobile: s8.isMobile, hasTouch: s8.hasTouch, locale: "fr-FR" });
 
 test("no page scrolls sideways on a small phone", async ({ page, context }) => {
+  // Worst case: a wide system font (DejaVu Sans, the Linux default) instead of the phone's Roboto.
+  await page.addInitScript(() =>
+    document.addEventListener("DOMContentLoaded", () => {
+      const st = document.createElement("style");
+      st.textContent = ":root{--font-sans:'DejaVu Sans',Verdana,sans-serif}";
+      document.head.append(st);
+    }),
+  );
   const id = await demoListingId("Bastos");
   const wide: string[] = [];
   const check = async (path: string) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(200);
     const w = await page.evaluate(() => document.documentElement.scrollWidth);
     if (w > 360) wide.push(`${path} (${w}px)`);
   };

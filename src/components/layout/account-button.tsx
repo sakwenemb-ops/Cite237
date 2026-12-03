@@ -10,9 +10,16 @@ export async function AccountButton() {
   const [t, user] = await Promise.all([getTranslations("Nav"), getSessionUser()]);
   if (!user) {
     return (
-      <Link href="/connexion" aria-label={t("login")} className={buttonClasses({ variant: "secondary", className: "h-10 whitespace-nowrap px-3 text-sm" })}>
-        {/* Small phones (under 380 px) get the short word so the header never spills past the screen. */}
-        <span className="min-[380px]:hidden">{t("loginShort")}</span>
+      <Link
+        href="/connexion"
+        aria-label={t("login")}
+        className={buttonClasses({ variant: "secondary", className: "h-10 whitespace-nowrap px-3 text-sm max-[379px]:size-10 max-[379px]:rounded-full max-[379px]:px-0" })}
+      >
+        {/* Small phones (under 380 px): an icon, so the header never spills past the screen whatever the font. */}
+        <svg viewBox="0 0 24 24" className="size-5 min-[380px]:hidden" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" strokeLinecap="round" />
+        </svg>
         <span className="hidden min-[380px]:inline">{t("login")}</span>
       </Link>
     );
